@@ -340,17 +340,18 @@ function renderStock() {
   const u = me();
   $("#stock-body").innerHTML = items.map((i) => {
     const lendable = i.kind === "Tool" || i.kind === "Safety gear"; const low = !lendable && Number(i.minQty) && Number(i.qty) <= Number(i.minQty);
-    const out = (i.checkouts || []).map((c) => `<span class="person-chip${c.memberId === u.id ? " poc" : ""}" title="since ${esc(c.at.slice(0, 10))}">${esc(memberName(c.memberId))}${c.dueBack && c.dueBack < todayISO() ? " · overdue" : ""}</span>`).join(" ");
+    const out = (i.checkouts || []).map((c) => `<span class="person-chip${c.memberId === u.id ? " poc" : ""}" title="since ${esc(c.at.slice(0, 10))}${c.purpose ? " · " + esc(c.purpose) : ""}${c.where ? " · at " + esc(c.where) : ""}${c.dueBack ? " · back by " + esc(c.dueBack) : ""}">${esc(memberName(c.memberId))}${c.dueBack && c.dueBack < todayISO() ? " · overdue" : ""}</span>`).join(" ");
     const acts = [];
     if (lendable && available(i) > 0) acts.push(`<button class="link" data-op="checkout" data-id="${i.id}">Check out</button>`);
     if (lendable && (i.checkouts || []).some((c) => c.memberId === u.id)) acts.push(`<button class="link" data-op="checkin" data-id="${i.id}">Check in</button>`);
     if (lendable && (i.checkouts || []).length && isTrainer(u)) acts.push(`<button class="link" data-op="checkin-any" data-id="${i.id}">Return…</button>`);
+    if (i.condition && isTrainer(u)) acts.push(`<button class="link" data-op="tool-fixed" data-id="${i.id}">Mark fixed</button>`);
     if (!lendable) acts.push(`<button class="link" data-op="use" data-id="${i.id}">Use</button>`);
     if (low && !i.reorderPurchaseId) acts.push(`<button class="link" data-op="reorder" data-id="${i.id}">Reorder</button>`);
     if (canEdit("stock", i)) acts.push(`<button class="link" data-op="edit" data-key="stock" data-id="${i.id}">Edit</button>`);
     if (can("delete", "stock", i)) acts.push(`<button class="link danger" data-action="delete" data-key="stock" data-id="${i.id}">Delete</button>`);
     const tr = i.training && read("trainings").find((t) => t.id === i.training);
-    return `<tr id="stock-${i.id}"><td><input type="checkbox" class="label-pick" value="${i.id}" aria-label="Select for label" /></td><td><strong>${esc(i.name)}</strong>${tr ? `<div class="hint">needs ${esc(tr.name)}</div>` : ""}</td><td>${esc(i.kind)}</td><td>${esc(i.location || "—")}</td><td class="mono ${low ? "overdue-text" : ""}">${lendable ? `${available(i)}/${esc(i.qty)}` : esc(i.qty)}${low ? `<div class="hint bad">at/below min ${esc(i.minQty)}</div>` : ""}${i.reorderPurchaseId ? `<div class="hint">reorder requested</div>` : ""}</td><td>${out || "—"}</td><td>${acts.join("")}</td></tr>`;
+    return `<tr id="stock-${i.id}"><td><input type="checkbox" class="label-pick" value="${i.id}" aria-label="Select for label" /></td><td><strong>${esc(i.name)}</strong>${tr ? `<div class="hint">needs ${esc(tr.name)}</div>` : ""}${i.condition ? `<div class="hint bad">⚠ ${esc(i.condition)}</div>` : ""}</td><td>${esc(i.kind)}</td><td>${esc(i.location || "—")}</td><td class="mono ${low ? "overdue-text" : ""}">${lendable ? `${available(i)}/${esc(i.qty)}` : esc(i.qty)}${low ? `<div class="hint bad">at/below min ${esc(i.minQty)}</div>` : ""}${i.reorderPurchaseId ? `<div class="hint">reorder requested</div>` : ""}</td><td>${out || "—"}</td><td>${acts.join("")}</td></tr>`;
   }).join("");
   $("#stock-empty").style.display = items.length ? "none" : "block";
   const all = read("stock");
@@ -358,18 +359,46 @@ function renderStock() {
   $("#stock-form-card").classList.toggle("hidden", !can("create", "stock"));
 }
 function stockUpdate(itemId, fn) { const list = read("stock"); const i = list.find((x) => x.id === itemId); if (!i) return; fn(i); write("stock", list); renderAll(); }
+// Check-out and check-in are self-reported: the member says what the tool is for, where it'll be and when it's
+// coming back, then reports its condition on return. Damage or loss pings the trainers.
+const TOOL_CONDITION = ["Good", "Needs attention (worn, dirty, needs calibration)", "Damaged", "Missing pieces", "Lost"];
 OPS.checkout = (b) => {
   const item = read("stock").find((x) => x.id === b.dataset.id); const u = me();
   if (!trained(u.id, "safety")) return flash("Complete the shop safety orientation before checking out tools.");
   if (item.training && !trained(u.id, item.training)) return flash(`You need the ${read("trainings").find((t) => t.id === item.training)?.name} sign-off for this.`);
-  stockUpdate(item.id, (i) => { i.checkouts = [...(i.checkouts || []), { memberId: u.id, at: new Date().toISOString(), dueBack: daysFromNow(3) }]; });
-  logEvent(`checked out ${item.name}`);
+  openForm(`Check out ${item.name}`, [
+    ["purpose", "What's it for? (job, part, car)", "text"], ["where", "Where will it be?", "text"],
+    ["dueBack", "Bring it back by", "date"], ["conditionOut", "Condition when you took it", "select", TOOL_CONDITION.slice(0, 4)]
+  ], { dueBack: daysFromNow(3), conditionOut: "Good" }, (v) => {
+    if (!String(v.purpose).trim()) return flash("Say what you're using it for.");
+    stockUpdate(item.id, (i) => { i.checkouts = [...(i.checkouts || []), { memberId: u.id, at: new Date().toISOString(), purpose: v.purpose.trim(), where: v.where.trim(), dueBack: v.dueBack || daysFromNow(3), conditionOut: v.conditionOut }]; });
+    logEvent(`checked out ${item.name} for ${v.purpose.trim()}`);
+    if (v.conditionOut !== "Good") reportToolProblem(item, v.conditionOut, "at check-out", u.id);
+  });
 };
-OPS.checkin = (b) => stockUpdate(b.dataset.id, (i) => { const k = (i.checkouts || []).findIndex((c) => c.memberId === me().id); if (k >= 0) i.checkouts.splice(k, 1); logEvent(`checked in ${i.name}`); });
-OPS["checkin-any"] = (b) => {
-  const item = read("stock").find((x) => x.id === b.dataset.id);
-  openForm(`Return ${item.name}`, [["memberId", "Returned by", "select", (item.checkouts || []).map((c) => [c.memberId, memberName(c.memberId)])]], {}, (v) => stockUpdate(item.id, (i) => { const k = i.checkouts.findIndex((c) => c.memberId === v.memberId); if (k >= 0) i.checkouts.splice(k, 1); logEvent(`checked in ${i.name} for ${memberName(v.memberId)}`); }));
-};
+function reportToolProblem(item, condition, when, memberId) {
+  notify(read("team").filter((m) => isTrainer(m) && m.id !== memberId).map((m) => m.id), `${item.name}: ${condition.split(" (")[0]} reported ${when} by ${memberName(memberId)}`);
+}
+function returnForm(item, memberIds, title) {
+  openForm(title, [
+    ...(memberIds.length > 1 ? [["memberId", "Returned by", "select", memberIds.map((m) => [m, memberName(m)])]] : []),
+    ["condition", "Condition now", "select", TOOL_CONDITION], ["note", "Anything to report? (what's wrong, where it was left)", "textarea"]
+  ], { condition: "Good" }, (v) => {
+    const who = v.memberId || memberIds[0];
+    if (v.condition !== "Good" && !String(v.note).trim()) return flash("Say what's wrong so it can be fixed.");
+    stockUpdate(item.id, (i) => {
+      const k = i.checkouts.findIndex((c) => c.memberId === who); if (k < 0) return; const [c] = i.checkouts.splice(k, 1);
+      i.returns = [...(i.returns || []), { ...c, returnedAt: new Date().toISOString(), condition: v.condition, note: v.note.trim(), recordedBy: me().id }].slice(-50);
+      if (v.condition === "Lost") i.qty = String(Math.max(0, Number(i.qty || 0) - 1));
+      if (v.condition !== "Good") i.condition = `${v.condition.split(" (")[0]}: ${v.note.trim()}`;
+    });
+    logEvent(`checked in ${item.name}${who !== me().id ? ` for ${memberName(who)}` : ""} (${v.condition.split(" (")[0]})`);
+    if (v.condition !== "Good") reportToolProblem(item, v.condition, "on return", who);
+  });
+}
+OPS["tool-fixed"] = (b) => stockUpdate(b.dataset.id, (i) => { logEvent(`marked ${i.name} fixed (${i.condition})`); delete i.condition; });
+OPS.checkin = (b) => { const item = read("stock").find((x) => x.id === b.dataset.id); returnForm(item, [me().id], `Check in ${item.name}`); };
+OPS["checkin-any"] = (b) => { const item = read("stock").find((x) => x.id === b.dataset.id); returnForm(item, (item.checkouts || []).map((c) => c.memberId), `Return ${item.name}`); };
 OPS.use = (b) => {
   const item = read("stock").find((x) => x.id === b.dataset.id);
   openForm(`Use ${item.name}`, [["amount", `How many (have ${item.qty})`, "number"]], { amount: 1 }, (v) => {

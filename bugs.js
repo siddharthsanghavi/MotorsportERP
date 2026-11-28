@@ -23,9 +23,22 @@ OPS["bug-report"] = () => openForm("Report a bug", [
   const bug = { id: id(), ...v, title: v.title.trim(), page: document.title.split(" · ")[0], url: location.pathname.split("/").pop() + location.search, browser: navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/[\d.]+/)?.[0] || "", status: "Open", createdBy: me().id, createdAt: new Date().toISOString() };
   write("bugs", [...read("bugs"), bug]); logEvent(`reported a bug: ${bug.title}`);
   notify(read("team").filter((m) => canTriage(m)).map((m) => m.id), `Bug reported on ${bug.page}: ${bug.title}`);
-  flash("Thanks! Bug reported."); renderAll();
+  renderAll(); sendToGithub(bug);
 });
 
+// Files the report as a GitHub issue through the site's /api/bug function (Cloudflare). Opened from a local file
+// there's no function, so the report just stays in the app.
+async function sendToGithub(bug) {
+  if (location.protocol === "file:") return flash("Bug saved in this browser (GitHub issues only work on the hosted site).");
+  flash("Sending bug report…");
+  try {
+    const r = await fetch("api/bug", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bug, reporter: memberName(bug.createdBy) }) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.url) throw new Error(out.error || r.status);
+    const list = read("bugs"); const b = list.find((x) => x.id === bug.id); if (b) { b.issueUrl = out.url; b.issueNumber = out.number; write("bugs", list); }
+    flash(`Thanks! Bug reported as GitHub issue #${out.number}.`); renderAll();
+  } catch (e) { flash(`Bug saved here, but it couldn't reach GitHub (${e.message}).`); }
+}
 function issueLink(b) {
   const body = `**Page:** ${b.page} (${b.url})\n**Severity:** ${b.severity}\n**Browser:** ${b.browser}\n\n**Steps**\n${b.steps || "-"}\n\n**Expected**\n${b.expected || "-"}`;
   return `${ISSUES_URL}?title=${encodeURIComponent(b.title)}&body=${encodeURIComponent(body)}`;
@@ -37,7 +50,7 @@ function renderBugDialog() {
       <div class="bug-top"><strong>${esc(b.title)}</strong>${triage ? `<select data-bug-status="${b.id}">${BUG_STATUSES.map((s) => `<option ${s === b.status ? "selected" : ""}>${s}</option>`).join("")}</select>` : `<span class="status">${esc(b.status)}</span>`}</div>
       <div class="hint">${esc(b.page)} · ${esc(b.severity)} · ${esc(memberName(b.createdBy))} · ${esc(b.createdAt.slice(0, 10))}</div>
       ${b.steps ? `<p><b>Steps:</b> ${esc(b.steps)}</p>` : ""}${b.expected ? `<p><b>Expected:</b> ${esc(b.expected)}</p>` : ""}
-      <div class="row-actions">${triage ? `<a class="link" href="${esc(issueLink(b))}" target="_blank" rel="noopener">Open as GitHub issue</a>` : ""}${triage || own(b) ? `<button class="link danger" data-op="bug-delete" data-id="${b.id}">Delete</button>` : ""}</div></div>`).join("")}</div>` : `<p class="empty">No bugs reported. Nice.</p>`}`;
+      <div class="row-actions">${b.issueUrl ? `<a class="link" href="${esc(b.issueUrl)}" target="_blank" rel="noopener">GitHub issue #${esc(b.issueNumber)}</a>` : triage ? `<a class="link" href="${esc(issueLink(b))}" target="_blank" rel="noopener">Open as GitHub issue</a>` : ""}${triage || own(b) ? `<button class="link danger" data-op="bug-delete" data-id="${b.id}">Delete</button>` : ""}</div></div>`).join("")}</div>` : `<p class="empty">No bugs reported. Nice.</p>`}`;
 }
 OPS["bug-list"] = () => { renderBugDialog(); document.querySelector("details.menu")?.removeAttribute("open"); $("#bug-dialog").showModal(); };
 OPS["bug-close"] = () => $("#bug-dialog").close();
