@@ -43,7 +43,7 @@
         <div class="card"><div class="list-header"><div><p class="eyebrow">ORGANIZATION</p><h2>Team map</h2></div><select id="org-focus" aria-label="Highlight a member"></select></div>
           <p class="hint">Leadership at the top, subteams below. ★ marks each subteam lead. Click a name to highlight every subteam that person is in.</p>
           <div id="org-flow" class="flow org"></div></div>
-        <div class="card" data-perm="manage:team"><p class="eyebrow">ROSTER</p><h2>Add a team member</h2><p class="no-perm hint hidden">🔒 Only an Admin can change the roster and roles.</p>
+        <div class="card" data-perm="manage:team"><p class="eyebrow">ROSTER</p><h2>Add a team member</h2><p class="no-perm hint hidden">🔒 Only the President, Vice President, Chief Mechanic or an Admin can add people. Subteam leads can use <b>Edit roles</b> on the roster for their own subteams.</p>
           <form id="member-form" class="form-grid"><label>Name<input name="name" required /></label><label>Title<select name="title" id="member-title"></select></label><label>Leads subteam<select name="lead" id="member-lead"></select></label><fieldset class="roles-pick wide"><legend>Subteams</legend><div id="member-subteams" class="checks"></div></fieldset><fieldset class="roles-pick"><legend>Permissions</legend><div id="member-roles"></div></fieldset><button>Add member</button></form>
         </div>
         <div class="card"><div class="list-header"><h2>Roster</h2><span id="team-count" class="pill"></span></div><div id="team-projects" class="people team-projects hidden"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Title</th><th>Subteams</th><th>Permissions</th><th></th></tr></thead><tbody id="team-body"></tbody></table></div></div>

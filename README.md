@@ -1,6 +1,8 @@
 # MotorsportERP
 ERP workspace for an FSAE Formula car team.
 
+> **Disclaimer:** all data in this repository and on the hosted demo site (team members, names, parts, budgets, funding accounts, purchases, test sessions and everything else) is fictional sample data, made up for illustration. Any resemblance to real people, organizations or figures is coincidental.
+
 ## Web app MVP
 
 Open `index.html` in a browser (or serve the folder with any static file server). The app uses browser `localStorage`, so it needs no backend setup.

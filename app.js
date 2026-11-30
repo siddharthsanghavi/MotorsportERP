@@ -97,11 +97,11 @@ function can(action, key, row) {
     }
     case "revise:docs": return row?.status === "Released" && (row.ownerId === u.id || ledSub(row.subteam, u) || isAdmin);
     case "delete:docs": return isAdmin || ledSub(row?.subteam, u) || (!!row && row.ownerId === u.id && row.status === "Draft");
-    case "manage:team": return isAdmin;
+    case "manage:team": return isLeader(u); // President, VP, Chief Mechanic, Admin
     default: { for (const f of EXT.can) { const r = f(action, key, row, u); if (r !== undefined) return r; } return false; }
   }
 }
-const whyNot = { "advance:purchases": `Needs Purchasing Approver (and not your own request). Quotes over ${PURCHASE_LEADERSHIP_LIMIT} need the President, VP or Chief Mechanic.`, "advance:approvals": "Needs Design Review Approver (and not your own submission)", "advance:jobs": "Needs Shop Lead", "create:budgets": "Needs Budget Manager" };
+const whyNot = { "advance:purchases": `Needs Purchasing Approver (and not your own request). Quotes over ${PURCHASE_LEADERSHIP_LIMIT} need the President, VP or Chief Mechanic.`, "advance:approvals": "Needs Design Review Approver (and not your own submission)", "create:budgets": "Needs Budget Manager" };
 
 function logEvent(text) {
   write("log", [...read("log"), { id: id(), who: me().name, text, at: new Date().toISOString() }].slice(-200));
@@ -402,7 +402,7 @@ function renderTeam() {
   const box = $("#team-projects"); box.classList.toggle("hidden", !teamSubteam);
   box.innerHTML = teamSubteam ? `<span class="label">${esc(teamSubteam)} design projects</span>${subProjects.map((p) => `<a class="person-chip" href="design.html">${esc(p.name)} · ${esc(p.review ? `${p.status} ${p.review.toLowerCase()}` : p.status)}</a>`).join(" ") || '<span class="hint">None</span>'}` : "";
   const subteamCell = (m) => (m.subteams || []).map((t) => `<span class="team-tag${(m.leads || []).includes(t) ? " lead" : ""}">${(m.leads || []).includes(t) ? "★ " : ""}${esc(t)}</span>`).join(" ") || "—";
-  $("#team-body").innerHTML = team.map((m) => `<tr><td><strong>${esc(m.name)}</strong></td><td>${esc(m.title || ((m.leads || []).length ? "Subteam Lead" : "Member"))}</td><td>${subteamCell(m)}</td><td>${m.roles.filter((r) => r !== "Subteam Lead").map((r) => `<span class="role-chip">${esc(r)}</span>`).join(" ") || `<span class="hint">—</span>`}</td><td>${manage && team.length > 1 && m.id !== me().id ? `<button class="link danger" data-action="remove-member" data-id="${m.id}">Remove</button>` : ""}</td></tr>`).join("");
+  $("#team-body").innerHTML = team.map((m) => `<tr><td><strong>${esc(m.name)}</strong></td><td>${esc(m.title || ((m.leads || []).length ? "Subteam Lead" : "Member"))}</td><td>${subteamCell(m)}</td><td>${m.roles.filter((r) => r !== "Subteam Lead").map((r) => `<span class="role-chip">${esc(r)}</span>`).join(" ") || `<span class="hint">—</span>`}</td><td>${canEditMember(m) ? `<button class="link" data-op="edit-member" data-id="${m.id}">Edit roles</button>` : ""}${manage && team.length > 1 && m.id !== me().id ? `<button class="link danger" data-action="remove-member" data-id="${m.id}">Remove</button>` : ""}</td></tr>`).join("");
   $("#role-guide").innerHTML = `<li><strong>Member</strong> (everyone): add parts, submit purchase requests, shop jobs, and design reviews</li>` + Object.entries(ROLES).map(([r, d]) => `<li><strong>${esc(r)}</strong>: ${esc(d)}</li>`).join("");
 }
 function renderOverview() {

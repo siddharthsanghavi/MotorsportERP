@@ -176,7 +176,7 @@ $("#backup-export").addEventListener("click", () => {
   downloadFile(`motorsport-erp-backup-${todayISO()}.json`, JSON.stringify({ app: "MotorsportERP", version: 1, exportedAt: new Date().toISOString(), data }, null, 2), "application/json");
   logEvent("exported a workspace backup"); setSettings({ lastBackup: new Date().toISOString() }); renderBackupHint();
 });
-$("#backup-import").addEventListener("click", () => { if (!can("manage", "team")) return flash("Only an Admin can restore a backup."); $("#backup-file").click(); });
+$("#backup-import").addEventListener("click", () => { if (!me().roles.includes("Admin")) return flash("Only an Admin can restore a backup."); $("#backup-file").click(); });
 $("#backup-file").addEventListener("change", (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   f.text().then((text) => {
@@ -531,3 +531,55 @@ try { const pending = sessionStorage.getItem("merp-order-part"); if (pending && 
 const findParam = new URLSearchParams(location.search).get("find");
 if (findParam && onPage("#part-search")) { $("#part-search").value = findParam; renderParts(); }
 }
+
+// =====================================================================
+// Who can assign roles. The President, VP and Chief Mechanic (and Admins) can set anyone's title, subteams and roles.
+// A subteam lead can only change membership and leads of the subteams they lead, and give their own members the
+// subteam-level roles; team-wide roles (Admin, purchasing, budget, shop) stay with leadership.
+// =====================================================================
+const TEAM_WIDE_ROLES = ["Admin", "Purchasing Approver", "Budget Manager", "Shop Lead"];
+const isLeadPlus = (u = me()) => isLeader(u) || (u.leads || []).length > 0 || u.roles.includes("Subteam Lead") || u.title === "Business Lead" || u.roles.includes("Budget Manager");
+const roleScope = (u = me()) => isLeader(u)
+  ? { all: true, subteams: Object.keys(SUBTEAMS), roles: Object.keys(ROLES).filter((r) => r !== "Subteam Lead") }
+  : { all: false, subteams: u.leads || [], roles: Object.keys(ROLES).filter((r) => r !== "Subteam Lead" && !TEAM_WIDE_ROLES.includes(r)) };
+// A subteam lead edits only people already in one of their subteams (or anyone, to add them to one).
+const canEditMember = (m, u = me()) => isLeader(u) || ((u.leads || []).length > 0 && m.id !== u.id && !isLeader(m));
+OPS["edit-member"] = (b) => {
+  const m = read("team").find((x) => x.id === b.dataset.id); if (!m || !canEditMember(m)) return flash("You can't change this person's roles.");
+  const sc = roleScope();
+  const fields = [
+    ...(sc.all ? [["title", "Title", "select", [["", "Member"], ...TITLES.map((t) => [t, t])]]] : []),
+    ...sc.subteams.flatMap((t) => [[`in:${t}`, `${t}: member`, "checkbox"], [`lead:${t}`, `${t}: lead`, "checkbox"]]),
+    ...sc.roles.map((r) => [`role:${r}`, r, "checkbox"])
+  ];
+  const vals = { title: m.title || "" };
+  sc.subteams.forEach((t) => { vals[`in:${t}`] = (m.subteams || []).includes(t); vals[`lead:${t}`] = (m.leads || []).includes(t); });
+  sc.roles.forEach((r) => { vals[`role:${r}`] = m.roles.includes(r); });
+  openForm(`Roles for ${m.name}`, fields, vals, (v) => {
+    const team = read("team"); const t = team.find((x) => x.id === m.id);
+    const keepSubs = (t.subteams || []).filter((s) => !sc.subteams.includes(s)); const keepLeads = (t.leads || []).filter((s) => !sc.subteams.includes(s));
+    const leadsNow = sc.subteams.filter((s) => v[`lead:${s}`]);
+    t.subteams = [...keepSubs, ...sc.subteams.filter((s) => v[`in:${s}`] || v[`lead:${s}`])];
+    t.leads = [...keepLeads, ...leadsNow];
+    const keepRoles = t.roles.filter((r) => r !== "Subteam Lead" && !sc.roles.includes(r));
+    t.roles = [...keepRoles, ...sc.roles.filter((r) => v[`role:${r}`]), ...(t.leads.length ? ["Subteam Lead"] : [])];
+    t.subsystem = t.leads.length ? SUBTEAMS[t.leads[0]]?.subsystem || "" : "";
+    if (sc.all) t.title = v.title;
+    write("team", team); logEvent(`changed roles for ${t.name}`); notify(t.id, `${me().name} updated your roles and subteams`); renderAll();
+  });
+};
+// Budget page: leads and up only.
+EXT.renders.push(() => {
+  const ok = isLeadPlus();
+  document.querySelectorAll('a.tab[href="budget.html"]').forEach((a) => a.classList.toggle("hidden", !ok));
+  const page = $("#budget"); if (!page.id) return;
+  page.classList.toggle("hidden", !ok);
+  let msg = $("#budget-locked"); if (!msg.id) { page.insertAdjacentHTML("beforebegin", `<section id="budget-locked" class="card hidden"><h2>Budget</h2><p class="hint">🔒 The budget is only visible to subteam leads, the Business Lead, Budget Managers and leadership. Ask your subteam lead if you need a number.</p></section>`); msg = $("#budget-locked"); }
+  msg.classList.toggle("hidden", ok);
+});
+
+// Disclaimer shown on every page: everything in the app is made-up demo data.
+(function addDisclaimer() {
+  if ($("#demo-disclaimer").id) return;
+  document.body.insertAdjacentHTML("afterbegin", `<div id="demo-disclaimer" class="demo-disclaimer" role="note"><strong>Demo:</strong> all names, people, parts, budgets, funds and other data here are fictional and for illustration only. Any resemblance to real people or figures is coincidental.</div>`);
+})();

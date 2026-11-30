@@ -656,3 +656,7 @@ a.button-link { display: inline-flex; align-items: center; padding: 8px 14px; bo
 .roles-list { display: grid; gap: 4px; margin-top: 6px; }
 .roles-list label { display: grid !important; grid-template-columns: 1fr 1fr; align-items: center; font-weight: 400 !important; margin: 0 !important; }
 .checklist .tick { border-color: rgba(148, 163, 184, .6); }
+/* Demo-data disclaimer */
+.demo-disclaimer { padding: 6px 16px; font-size: 12px; line-height: 1.4; text-align: center; background: #fef3c7; color: #78350f; border-bottom: 1px solid #fcd34d; }
+@media (prefers-color-scheme: dark) { .demo-disclaimer { background: #422006; color: #fde68a; border-bottom-color: #713f12; } }
+@media print { .demo-disclaimer { display: none; } }
