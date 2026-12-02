@@ -83,7 +83,7 @@ function can(action, key, row) {
     case "delete:projects": return isLeader(u) || ledSub(row?.subteam, u) || (row && own(row) && ["Proposed", "Rejected"].includes(row.status));
     // Tasks: the project's people add them; assignee or project owner/lead moves them.
     case "create:tasks": return !!row && (onProject(row, u) || ledSub(row.subteam, u) || isLeader(u));
-    case "advance:tasks": { const p = projectOf(row); return !!p && (row.assigneeId === u.id || p.pocId === u.id || ledSub(p.subteam, u) || isLeader(u)); }
+    case "advance:tasks": { const p = projectOf(row); return !!p && (onProject(p, u) || ledSub(p.subteam, u) || isLeader(u)); }
     case "delete:tasks": { const p = projectOf(row); return !!p && (p.pocId === u.id || ledSub(p.subteam, u) || isLeader(u)); }
     // BOM import is a bulk change, so it's limited to leads.
     case "import:parts": return isAdmin || u.roles.includes("Subteam Lead");
@@ -319,7 +319,8 @@ function seedDocs(team) {
   const docs = demo.map(([title, type, revision, status, part, project, subteam, prior], i) => ({
     id: id(), number: `DOC-${String(i + 1).padStart(4, "0")}`, title, type, revision, status, url: "", partId: partId(part), projectId: projId(project), subteam,
     ownerId: ownerFor(subteam, i), createdBy: ownerFor(subteam, i), releasedBy: status === "Released" ? leadOf(subteam) : "",
-    history: prior.map((r) => ({ revision: r, status: "Released", at: "", by: leadOf(subteam) })),
+    folder: { Drawing: "Drawings", "CAD model": "CAD", "Analysis (FEA/CFD)": "Analysis", "Test report": "Test reports", "Rules compliance": "Rules & compliance", "Procedure / SOP": "Procedures", Datasheet: "Datasheets" }[type] || "General",
+    history: prior.map((r, k) => ({ revision: r, status: "Released", url: "", at: new Date(now - (60 - i - k * 10) * 864e5).toISOString(), by: leadOf(subteam) })),
     createdAt: new Date(now - (40 - i) * 864e5).toISOString(), updatedAt: new Date(now - (13 - i) * 864e5).toISOString()
   }));
   write("docs", docs);
@@ -412,7 +413,6 @@ function renderOverview() {
   const today = new Date().toISOString().slice(0, 10);
   const inbox = [
     ...EXT.inbox.flatMap((f) => f(u)),
-    ...read("docs").filter((d) => d.status === "In Review" && can("advance", "docs", d)).map((d) => `Document: ${d.number} ${d.title} Rev ${d.revision} is ready to release`),
     ...read("tasks").filter((t) => t.assigneeId === u.id && t.status !== "Done").map((t) => `Task: ${t.title} (${projName(t.projectId)}) is ${t.status}${t.dueDate ? `, due ${t.dueDate}` : ""}`),
     ...purchases.filter((p) => p.status !== "Received" && can("advance", "purchases", p)).map((p) => `Purchase: ${p.item} (${money(p.amount)}) is ${p.status}`),
     ...jobs.filter((j) => j.status !== "Complete" && can("advance", "jobs", j)).map((j) => `Shop job: ${j.name} is ${j.status}`)
@@ -536,15 +536,14 @@ document.addEventListener("submit", (e) => {
   const p = read("projects").find((x) => x.id === form.dataset.project);
   if (!can("create", "tasks", p)) return flash("Only people on this project can add tasks.");
   const v = formValues(form);
-  write("tasks", [...read("tasks"), { id: id(), projectId: p.id, title: v.title, assigneeId: v.assigneeId, dueDate: v.dueDate, status: "To Do", createdBy: me().id, createdAt: new Date().toISOString() }]);
-  logEvent(`added task "${v.title}" to "${p.name}" for ${memberName(v.assigneeId)}`);
-  if (typeof notify === "function") notify(v.assigneeId, `New task for you: "${v.title}" (${p.name})${v.dueDate ? `, due ${v.dueDate}` : ""}`);
+  write("tasks", [...read("tasks"), { id: id(), projectId: p.id, title: v.title, dueDate: v.dueDate, status: "To Do", createdBy: me().id, createdAt: new Date().toISOString() }]);
+  logEvent(`added task "${v.title}" to "${p.name}"`);
   renderAll();
 });
 $("#project-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const form = new FormData(e.target);
-  const project = { id: id(), name: form.get("name"), subteam: form.get("subteam"), summary: form.get("summary"), estCost: form.get("estCost"), targetDate: form.get("targetDate"), assignees: form.getAll("assignees"), pocId: "", status: "Proposed", review: "", history: [{ stage: "Proposed", review: "", at: new Date().toISOString(), by: me().id }], comments: [], createdBy: me().id, createdAt: new Date().toISOString() };
+  const project = { id: id(), name: form.get("name"), subteam: form.get("subteam"), summary: form.get("summary"), assignees: form.getAll("assignees"), pocId: "", status: "Proposed", review: "", history: [{ stage: "Proposed", review: "", at: new Date().toISOString(), by: me().id }], comments: [], createdBy: me().id, createdAt: new Date().toISOString() };
   write("projects", [...read("projects"), project]); logEvent(`proposed project "${project.name}" for ${project.subteam}`); e.target.reset(); renderAll();
 });
 
@@ -667,7 +666,17 @@ document.addEventListener("click", (e) => { if (e.target.id === "bom-import") im
 // keeps them (Drive, OneDrive, PDM); this tracks number, revision, status, owner, and what part/project each belongs to.
 const DOC_TYPES = ["Drawing", "CAD model", "Analysis (FEA/CFD)", "Test report", "Design spec", "Rules compliance", "Cost report", "Procedure / SOP", "Datasheet", "Quote / invoice", "Sponsor agreement", "Presentation"];
 let docQuery = ""; let docType = "";
-const nextRev = (r) => { const s = String(r || "A").trim(); const m = s.match(/^(.*?)(\d+)$/); if (m) return m[1] + (Number(m[2]) + 1); const l = s.match(/^(.*?)([A-Y])$/i); return l ? l[1] + String.fromCharCode(l[2].charCodeAt(0) + 1) : s + "-1"; };
+const nextRev = (r) => {
+  const s = String(r || "A").trim().toUpperCase(); const m = s.match(/^(.*?)(\d+)$/); if (m) return m[1] + (Number(m[2]) + 1);
+  if (!/^[A-Z]+$/.test(s)) return "A";
+  const chars = s.split(""); let i = chars.length - 1;
+  while (i >= 0 && chars[i] === "Z") { chars[i] = "A"; i--; }
+  if (i < 0) return "A" + chars.join(""); chars[i] = String.fromCharCode(chars[i].charCodeAt(0) + 1); return chars.join("");
+};
+// Every revision keeps its own file link, date and author. Older records (history without links) still show.
+const docRevisions = (d) => [...(d.history || []).map((h) => ({ ...h })), { revision: d.revision, url: d.url, at: d.updatedAt || d.createdAt, by: d.revisedBy || d.ownerId, note: d.revNote || "", current: true }];
+const docFolder = (d) => (d.folder || "").trim() || d.subteam || "Unfiled";
+const openDocFolders = new Set();
 const docNumber = () => `DOC-${String(read("docs").reduce((n, d) => Math.max(n, parseInt(String(d.number).replace(/\D/g, ""), 10) || 0), 0) + 1).padStart(4, "0")}`;
 const docLinkLabel = (d) => { const part = d.partId && read("parts").find((p) => p.id === d.partId); const proj = d.projectId && read("projects").find((p) => p.id === d.projectId); return [part && `⚙ ${part.name}`, proj && `◆ ${proj.name}`].filter(Boolean).join(" · ") || "—"; };
 const safeUrl = (u) => /^(https?:|file:|mailto:)/i.test(String(u || "").trim()) ? String(u).trim() : "";
@@ -678,18 +687,20 @@ function renderDocForm() {
   fill("#doc-part", `<option value="">— None —</option>` + [...read("parts")].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="${p.id}">${esc(p.name)}${p.partNumber ? ` (${esc(p.partNumber)})` : ""}</option>`).join(""));
   fill("#doc-project", `<option value="">— None —</option>` + read("projects").map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join(""));
   fill("#doc-filter-type", `<option value="">All types</option>` + DOC_TYPES.map((t) => `<option>${esc(t)}</option>`).join(""));
+  fill("#doc-revise-of", `<option value="">— New document —</option>` + [...read("docs")].sort((a, b) => a.number.localeCompare(b.number)).map((d) => `<option value="${d.id}">${esc(d.number)} · ${esc(d.title)} (Rev ${esc(d.revision)} → ${esc(nextRev(d.revision))})</option>`).join(""));
+  $("#doc-folders").innerHTML = [...new Set(read("docs").map(docFolder))].sort().map((f) => `<option value="${esc(f)}">`).join("");
+  syncDocForm();
 }
 function renderDocs() {
   const docs = read("docs").filter((d) => (!docType || d.type === docType) && (!docQuery || [d.number, d.title, d.type, docLinkLabel(d), memberName(d.ownerId)].join(" ").toLowerCase().includes(docQuery)));
-  $("#docs-body").innerHTML = docs.map((d) => {
-    const url = safeUrl(d.url); const acts = [];
-    if (url) acts.push(`<a class="link-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open</a>`);
-    if (d.status !== "Released" && can("advance", "docs", d)) acts.push(`<button class="link" data-action="advance" data-key="docs" data-id="${d.id}">${d.status === "Draft" ? "Send for review" : "Release"}</button>`);
-    else if (d.status === "In Review") acts.push(`<span class="locked" title="Needs a Design Review Approver or the subteam lead (not the author)">🔒</span>`);
-    if (d.status === "Released" && can("revise", "docs", d)) acts.push(`<button class="link" data-action="revise" data-key="docs" data-id="${d.id}">New rev</button>`);
-    if (can("delete", "docs", d)) acts.push(`<button class="link danger" data-action="delete" data-key="docs" data-id="${d.id}">Delete</button>`);
-    const hist = (d.history || []).map((h) => `${h.revision} ${h.status}`).join(" → ");
-    return `<tr><td class="mono">${esc(d.number)}</td><td><strong>${esc(d.title)}</strong><div class="hint">${esc(d.type)} · ${esc(memberName(d.ownerId))}${hist ? ` · earlier: ${esc(hist)}` : ""}</div></td><td class="mono">${esc(d.revision)}</td><td><span class="status doc-${stageClass(d.status)}">${esc(d.status)}</span></td><td>${acts.join("")}</td></tr>`;
+  const link = (url, label) => { const u = safeUrl(url); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label; };
+  const row = (d) => { const revs = docRevisions(d); const earlier = revs.slice(0, -1).reverse();
+    return `<tr><td class="mono">${esc(d.number)}</td><td><strong>${link(d.url, esc(d.title))}</strong><div class="hint">${esc(d.type)} · ${esc(memberName(d.ownerId))}${docLinkLabel(d) !== "—" ? ` · ${esc(docLinkLabel(d))}` : ""}</div></td>
+      <td class="doc-rev"><span class="mono rev-now">${link(d.url, esc(d.revision))}</span>${earlier.length ? `<details><summary>${earlier.length} earlier</summary><ul>${earlier.map((h) => `<li><span class="mono">${link(h.url, esc(h.revision))}</span>${h.at ? ` · ${esc(String(h.at).slice(0, 10))}` : ""}${h.by ? ` · ${esc(memberName(h.by))}` : ""}${h.note ? ` · ${esc(h.note)}` : ""}</li>`).join("")}</ul></details>` : ""}${d.revNote ? `<div class="hint">${esc(d.revNote)}</div>` : ""}</td></tr>`; };
+  const folders = {}; docs.forEach((d) => (folders[docFolder(d)] = folders[docFolder(d)] || []).push(d));
+  $("#docs-body").innerHTML = Object.keys(folders).sort((a, b) => (a === "Unfiled") - (b === "Unfiled") || a.localeCompare(b)).map((f) => {
+    const list = folders[f].sort((a, b) => a.number.localeCompare(b.number)); const open = docQuery || docType || openDocFolders.has(f);
+    return `<details class="doc-folder" data-folder="${esc(f)}" ${open ? "open" : ""}><summary><span class="folder-icon">📁</span> ${esc(f)} <span class="count">${list.length}</span></summary><div class="table-wrap"><table><thead><tr><th>Number</th><th>Title</th><th>Rev</th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div></details>`;
   }).join("");
   $("#docs-empty").style.display = docs.length ? "none" : "block";
   $("#docs-count").textContent = `${read("docs").length} documents`;
@@ -699,9 +710,31 @@ $("#doc-filter-type").addEventListener("change", (e) => { docType = e.target.val
 $("#doc-form").addEventListener("submit", (e) => {
   e.preventDefault(); const v = formValues(e.target);
   if (v.url && !safeUrl(v.url)) { flash("Links must start with https://, http://, file: or mailto:"); return; }
-  const doc = { id: id(), number: docNumber(), title: v.title, type: v.type, revision: v.revision || "A", url: v.url, partId: v.partId, projectId: v.projectId, subteam: v.subteam, ownerId: me().id, status: "Draft", history: [], createdBy: me().id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-  write("docs", [...read("docs"), doc]); logEvent(`registered ${doc.number} "${doc.title}" Rev ${doc.revision}`); e.target.reset(); renderAll();
+  const now = new Date().toISOString();
+  if (v.reviseOf) {
+    // A new revision of an existing document: the current one goes into its history with its own link.
+    const list = read("docs"); const d = list.find((x) => x.id === v.reviseOf); if (!d) return;
+    if (!v.url) return flash("Add the link to the new revision's file.");
+    d.history = [...(d.history || []), { revision: d.revision, url: d.url || "", at: d.updatedAt || d.createdAt, by: d.revisedBy || d.ownerId, note: d.revNote || "", status: d.status }];
+    const old = d.revision; Object.assign(d, { revision: nextRev(d.revision), url: v.url, revNote: (v.note || "").trim(), revisedBy: me().id, status: "Released", updatedAt: now });
+    write("docs", list); logEvent(`added Rev ${d.revision} of ${d.number} "${d.title}" (was Rev ${old})`);
+    openDocFolders.add(docFolder(d));
+  } else {
+    if (!(v.title || "").trim()) return flash("Give the document a title.");
+    const doc = { id: id(), number: docNumber(), title: v.title.trim(), type: v.type, folder: (v.folder || "").trim(), revision: "A", url: v.url, partId: v.partId, projectId: v.projectId, subteam: v.subteam, ownerId: me().id, revisedBy: me().id, status: "Released", history: [], createdBy: me().id, createdAt: now, updatedAt: now };
+    write("docs", [...read("docs"), doc]); logEvent(`registered ${doc.number} "${doc.title}" Rev A`); openDocFolders.add(docFolder(doc));
+  }
+  e.target.reset(); renderAll();
 });
+
+function syncDocForm() {
+  const rev = !!$("#doc-revise-of").value;
+  document.querySelectorAll("#doc-form .doc-new-only").forEach((el) => el.classList.toggle("hidden", rev));
+  document.querySelectorAll("#doc-form .doc-rev-only").forEach((el) => el.classList.toggle("hidden", !rev));
+  const btn = $("#doc-submit"); if (btn.id) btn.textContent = rev ? "Add revision" : "Register document";
+}
+$("#doc-revise-of").addEventListener("change", syncDocForm);
+document.addEventListener("toggle", (e) => { const d = e.target; if (d.classList?.contains("doc-folder") && !docQuery && !docType) d.open ? openDocFolders.add(d.dataset.folder) : openDocFolders.delete(d.dataset.folder); }, true);
 
 // ---------- Competition deliverables ----------
 // Checklist of paperwork due for competition; each item points at a document in the register and shows whether it's released.

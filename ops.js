@@ -84,7 +84,7 @@ document.addEventListener("submit", (e) => { if (e.target.id !== "editor-form") 
 document.addEventListener("click", (e) => { if (e.target.id === "editor-cancel") $("#editor").close(); });
 
 // ----- Record editing -----
-const MACHINES = { "": "", "Manual mill": "manual-mill", "Manual lathe": "manual-lathe", "CNC mill": "cnc-mill", "Waterjet": "waterjet", "TIG welder": "tig", "Composites layup": "composites", "3D printer": "safety", "Bandsaw / hand tools": "safety" };
+const MACHINES = { "": "", "Manual mill": "manual-mill", "Manual lathe": "manual-lathe", "CNC mill": "cnc-mill", "Waterjet": "waterjet", "TIG welder": "tig", "Composites layup": "composites", "Cure oven": "composites", "Vacuum pump & bagging": "composites", "MIG welder": "tig", "Tube notcher": "safety", "3D printer": "safety", "Bandsaw / hand tools": "safety" };
 const opts = {
   parts: () => read("parts").map((p) => p.name).filter((v, i, a) => a.indexOf(v) === i).sort(),
   budgets: () => [["", "— None —"], ...read("budgets").map((b) => [b.category, b.category])],

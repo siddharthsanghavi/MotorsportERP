@@ -101,8 +101,8 @@ function designCard(p) {
   const peopleChips = (p.assignees || []).map((a) => `<span class="person-wrap">${personLink(a, a === p.pocId ? " poc" : "")}${canAssign && a !== p.pocId ? `<button class="x" data-action="unassign" data-key="projects" data-id="${p.id}" data-member="${a}" title="Remove">×</button>` : ""}</span>`).join(" ") || `<span class="hint">Nobody yet</span>`;
   const pocCtl = can("assignPoc", "projects", p) ? `<label class="inline small">POC <select data-poc="${p.id}">${memberOpts(p.assignees || [], p.pocId || "", "— Not set —")}</select></label>` : "";
   const addCtl = canAssign ? `<label class="inline small">Assign <select data-assign="${p.id}">${memberOpts([], "", "Add a person…")}</select></label>` : "";
-  const taskRows = tasks.map((t) => `<tr><td>${esc(t.title)}</td><td>${esc(memberName(t.assigneeId))}</td><td class="mono">${esc(t.dueDate || "—")}</td><td><span class="status task-${stageClass(t.status)}">${esc(t.status)}</span></td><td class="actions">${can("advance", "tasks", t) ? `<button class="link" data-action="advance" data-key="tasks" data-id="${t.id}">Advance</button>` : ""}${can("delete", "tasks", t) ? `<button class="link danger" data-action="delete" data-key="tasks" data-id="${t.id}">Delete</button>` : ""}</td></tr>`).join("");
-  const taskForm = can("create", "tasks", p) && !["Rejected"].includes(p.status) ? `<form class="task-form" data-project="${p.id}"><input name="title" placeholder="New task" required /><select name="assigneeId" required>${memberOpts(p.assignees || [], "", "Assign to…")}</select><input name="dueDate" type="date" /><button class="small">Add task</button></form>` : "";
+  const taskRows = tasks.map((t) => { const k = taskStep(t); const mv = can("advance", "tasks", t); return `<tr><td>${esc(t.title)}</td><td class="mono">${esc(t.dueDate || "—")}</td><td><span class="status task-${stageClass(t.status)}">${esc(t.status)}</span></td><td class="actions">${mv && k > 0 ? `<button class="link" data-op="task-move" data-dir="-1" data-id="${t.id}" title="Move back to ${TASK_FLOW[k - 1]}">◀ Back</button>` : ""}${mv && k < TASK_FLOW.length - 1 ? `<button class="link" data-op="task-move" data-dir="1" data-id="${t.id}" title="Move to ${TASK_FLOW[k + 1]}">Advance ▶</button>` : ""}${can("delete", "tasks", t) ? `<button class="link danger" data-action="delete" data-key="tasks" data-id="${t.id}">Delete</button>` : ""}</td></tr>`; }).join("");
+  const taskForm = can("create", "tasks", p) && !["Rejected"].includes(p.status) ? `<form class="task-form" data-project="${p.id}"><input name="title" placeholder="New task" required /><input name="dueDate" type="date" /><button class="small">Add task</button></form>` : "";
   const docs = read("docs").filter((d) => d.projectId === p.id);
   const open = (k) => (designOpen.has(`${p.id}:${k}`) ? "open" : "");
   return `<article class="design-card stage-${stageClass(p.status)}${p.review ? " in-review" : ""}">
@@ -110,15 +110,15 @@ function designCard(p) {
     ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}
     ${stepper(p)}
     ${p.status === "Rejected" && p.rejectedFrom ? `<p class="hint bad">Rejected at ${esc(p.rejectedFrom)}</p>` : waiting ? `<p class="hint">${esc(waiting)}</p>` : ""}
-    <div class="comments">${recent.length ? `<ul>${recent.map(commentHtml).join("")}</ul>` : `<p class="hint">No comments yet.</p>`}
+    ${!canSeeHistory(p, u) ? `<p class="hint">🔒 Comments and history are visible to the project team, the ${esc(p.subteam)} lead, design reviewers and leadership.</p>` : `<div class="comments">${recent.length ? `<ul>${recent.map(commentHtml).join("")}</ul>` : `<p class="hint">No comments yet.</p>`}
       ${older.length ? `<details class="sec" data-sec="${p.id}:older" ${open("older")}><summary>${older.length} earlier</summary><ul>${older.map(commentHtml).join("")}</ul></details>` : ""}
-      ${u.id ? `<form class="comment-form" data-project="${p.id}"><input name="text" required placeholder="Add a comment" /><button class="small secondary">Post</button></form>` : ""}</div>
+      ${u.id ? `<form class="comment-form" data-project="${p.id}"><input name="text" required placeholder="Add a comment" maxlength="${COMMENT_CHARS}" data-chars="${COMMENT_CHARS}" /><span class="word-count hint"></span><button class="small secondary">Post</button></form>` : ""}</div>`}
     ${acts.length ? `<div class="design-actions">${acts.map(([a, label]) => `<button class="small${a === "reject" ? " danger-btn" : ["changes", "sendback"].includes(a) ? " secondary" : ""}" data-op="design-step" data-act="${a}" data-id="${p.id}">${esc(label)}</button>`).join("")}</div>` : ""}
-    <details class="sec" data-sec="${p.id}:tasks" ${open("tasks")}><summary>Tasks <span class="count">${done}/${tasks.length}</span></summary>${tasks.length ? `<div class="table-wrap"><table class="compact"><thead><tr><th>Task</th><th>Assignee</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${taskRows}</tbody></table></div>` : `<p class="hint">No tasks yet.</p>`}${taskForm}</details>
+    <details class="sec" data-sec="${p.id}:tasks" ${open("tasks")}><summary>Tasks <span class="count">${done}/${tasks.length}</span></summary>${tasks.length ? `<div class="table-wrap"><table class="compact"><thead><tr><th>Task</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${taskRows}</tbody></table></div>` : `<p class="hint">No tasks yet.</p>`}${taskForm}</details>
     <details class="sec" data-sec="${p.id}:details" ${open("details")}><summary>Team & details</summary>
       <div class="people"><span class="label">Team</span>${peopleChips}${p.pocId ? "" : `<span class="warn-chip">No POC yet</span>`}</div>
       ${pocCtl || addCtl ? `<div class="assign-row">${pocCtl}${addCtl}</div>` : ""}
-      <div class="meta">Proposed by ${esc(memberName(p.createdBy))}${p.estCost ? ` · ${money(p.estCost)} est.` : ""}${p.targetDate ? ` · target ${esc(p.targetDate)}` : ""}</div>
+      <div class="meta">Proposed by ${esc(memberName(p.createdBy))}</div>
       ${EXT.projectExtras.map((f) => f(p)).join("")}
       ${docs.length ? `<div class="people"><span class="label">Docs</span>${docs.map((d) => `<a class="doc-chip doc-${stageClass(d.status)}" href="documents.html" title="${esc(d.title)}">${esc(d.number)} Rev ${esc(d.revision)} · ${esc(d.status)}</a>`).join(" ")}</div>` : ""}
       ${can("delete", "projects", p) ? `<div class="assign-row"><button class="link danger" data-action="delete" data-key="projects" data-id="${p.id}">Delete project</button></div>` : ""}
@@ -129,10 +129,11 @@ function designCard(p) {
 function renderDesign() {
   const u = me(); const all = read("projects"); const tasks = read("tasks");
   const groups = { Active: (p) => !["Rejected", "Manufacturing"].includes(p.status), Proposed: (p) => p.status === "Proposed", "In review": (p) => !!p.review, Manufacturing: (p) => p.status === "Manufacturing", Rejected: (p) => p.status === "Rejected", All: () => true };
-  const shown = all.filter((p) => groups[designFilter](p) && (!designMine || onProject(p, u) || tasks.some((t) => t.projectId === p.id && t.assigneeId === u.id)))
+  const inGroup = designFilter.startsWith("stage:") ? (p) => p.status === designFilter.slice(6) : groups[designFilter] || groups.All;
+  const shown = all.filter((p) => inGroup(p) && (!designMine || onProject(p, u) || tasks.some((t) => t.projectId === p.id && t.assigneeId === u.id)))
     .sort((a, b) => DESIGN_STAGES.indexOf(b.status) - DESIGN_STAGES.indexOf(a.status) || a.name.localeCompare(b.name));
   document.querySelectorAll("#project-filter button").forEach((b) => b.classList.toggle("active", b.dataset.filter === designFilter));
-  $("#project-counts").innerHTML = [...DESIGN_STAGES, "Rejected"].map((s) => `<span class="count-chip ${stageClass(s)}">${s} <b>${all.filter((p) => p.status === s).length}</b></span>`).join("") + `<span class="count-chip in-review">In review <b>${all.filter((p) => p.review).length}</b></span>`;
+  $("#project-counts").innerHTML = [...DESIGN_STAGES, "Rejected"].map((s) => `<button type="button" class="count-chip ${stageClass(s)}${designFilter === "stage:" + s ? " on" : ""}" data-op="design-stage" data-stage="${s}" title="Show only ${s} projects">${s} <b>${all.filter((p) => p.status === s).length}</b></button>`).join("") + `<button type="button" class="count-chip in-review${designFilter === "In review" ? " on" : ""}" data-op="design-stage" data-stage="In review">In review <b>${all.filter((p) => p.review).length}</b></button>`;
   $("#projects-list").innerHTML = shown.map(designCard).join("");
   $("#projects-empty").style.display = shown.length ? "none" : "block";
   renderGantt();
@@ -146,7 +147,7 @@ function stageSpans(p, today) {
 }
 function renderGantt() {
   const box = $("#design-gantt"); if (!onPage("#design-gantt")) return;
-  const today = todayISO(); const projects = read("projects").filter((p) => p.history?.length);
+  const today = todayISO(); const projects = read("projects").filter((p) => p.history?.length && canSeeHistory(p));
   if (!projects.length) { box.innerHTML = `<p class="empty">Nothing has happened yet.</p>`; return; }
   const first = projects.flatMap((p) => p.history.map((h) => h.at.slice(0, 10))).sort()[0];
   const [y0, m0] = first.split("-").map(Number); const min = new Date(y0, m0 - 1, 1);
@@ -164,13 +165,37 @@ function renderGantt() {
     <div class="g-legend">${DESIGN_STAGES.map((s) => `<span><i class="g-seg-key ${STAGE_COLOR[s]}"></i>${s}</span>`).join("")}<span><i class="g-ms-key"></i>Milestone reached</span><span><i class="g-rev-key"></i>Review step</span></div>`;
 }
 
+// ----- Rules -----
+// Comments and the project's history (comment thread, timeline) are for the people working on it, its subteam lead,
+// design reviewers and leadership. Everyone else sees the card, stage and tasks only.
+const canSeeHistory = (p, u = me()) => isLeader(u) || onProject(p, u) || ledSub(p.subteam, u) || has("Design Review Approver", u);
+const COMMENT_CHARS = 2000;
+const charCount = (t) => String(t || "").trim().length;
+// Tasks move one step at a time, forwards or back; Blocked counts as In Progress.
+const TASK_FLOW = ["To Do", "In Progress", "Done"];
+const taskStep = (t) => Math.max(0, TASK_FLOW.indexOf(t.status === "Blocked" ? "In Progress" : t.status));
+
 // ----- Interactions -----
+OPS["design-stage"] = (b) => { const s = b.dataset.stage; const f = s === "In review" ? "In review" : `stage:${s}`; designFilter = designFilter === f ? "Active" : f; renderDesign(); };
+OPS["task-move"] = (b) => {
+  const list = read("tasks"); const t = list.find((x) => x.id === b.dataset.id); if (!t || !can("advance", "tasks", t)) return flash("Only people on this project can move its tasks.");
+  const k = taskStep(t) + Number(b.dataset.dir); if (k < 0 || k >= TASK_FLOW.length) return;
+  const from = t.status; t.status = TASK_FLOW[k]; t.updatedAt = nowISO(); write("tasks", list);
+  const p = projectOf(t); logEvent(`moved task "${t.title}" from ${from} to ${t.status}`);
+  if (p && p.pocId && p.pocId !== me().id) notify(p.pocId, `Task "${t.title}" (${p.name}) is now ${t.status}`);
+  renderAll();
+};
+document.addEventListener("input", (e) => {
+  const el = e.target.closest("[data-chars]"); if (!el) return; const n = el.value.length; const max = Number(el.dataset.chars);
+  const out = el.parentElement.querySelector(".word-count"); if (out) { out.textContent = n > max * 0.8 ? `${n}/${max}` : ""; out.classList.toggle("bad", n >= max); }
+});
 OPS["design-step"] = (b) => {
   const p = read("projects").find((x) => x.id === b.dataset.id); const action = b.dataset.act; if (!p) return;
   const [label, required] = ACTION_NOTE[action] || ["Comment", false];
   const title = designActions(p).find(([a]) => a === action)?.[1] || action;
   openForm(`${title}: ${p.name}`, [["note", label, "textarea"]], {}, (v) => {
     if (required && !String(v.note || "").trim()) return flash(`${label} is needed.`);
+    if (charCount(v.note) > COMMENT_CHARS) return flash(`Keep it to ${COMMENT_CHARS} characters (this is ${charCount(v.note)}).`);
     designStep(p.id, action, String(v.note || "").trim());
   });
 };
@@ -179,6 +204,7 @@ document.addEventListener("click", (e) => { if (e.target.closest('a[data-op="des
 document.addEventListener("submit", (e) => {
   const f = e.target.closest(".comment-form"); if (!f) return; e.preventDefault();
   const text = String(new FormData(f).get("text") || "").trim(); if (!text) return;
+  if (charCount(text) > COMMENT_CHARS) return flash(`Comments are limited to ${COMMENT_CHARS} characters (this one is ${charCount(text)}).`);
   const list = read("projects"); const p = list.find((x) => x.id === f.dataset.project); if (!p) return;
   p.comments.push({ id: id(), by: me().id, at: nowISO(), kind: "comment", text, stage: statusLabel(p) }); write("projects", list);
   notify([p.pocId, p.createdBy, ...(p.assignees || [])], `${me().name} commented on "${p.name}": ${text.slice(0, 80)}`);

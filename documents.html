@@ -42,16 +42,18 @@
       <section id="documents" class="view active">
         <div class="card"><p class="eyebrow">REGISTER</p><h2>Register a document</h2>
           <form id="doc-form" class="form-grid">
-            <label>Title<input name="title" required placeholder="e.g. Rear rocker drawing" /></label>
-            <label>Type<select name="type" id="doc-type"></select></label>
-            <label>Revision<input name="revision" placeholder="A" /></label>
-            <label>Subteam<select name="subteam" id="doc-subteam"></select></label>
+            <label class="wide">New revision of <small class="hint">Pick an existing document to add its next revision (A → B → C…), or leave it on "New document".</small><select name="reviseOf" id="doc-revise-of"></select></label>
+            <label class="doc-new-only">Title<input name="title" placeholder="e.g. Rear rocker drawing" /></label>
+            <label class="doc-new-only">Type<select name="type" id="doc-type"></select></label>
+            <label class="doc-new-only">Folder<input name="folder" id="doc-folder" list="doc-folders" placeholder="e.g. Suspension drawings" /><datalist id="doc-folders"></datalist></label>
+            <label class="doc-new-only">Subteam<select name="subteam" id="doc-subteam"></select></label>
+            <label class="wide doc-rev-only hidden">What changed in this revision?<input name="note" placeholder="e.g. Thicker web after FEA" /></label>
             <label class="wide">Link to file<input name="url" type="url" placeholder="https://drive.google.com/… or your PDM / OneDrive link" /></label>
-            <button>Register document</button>
+            <button id="doc-submit">Register document</button>
           </form>
         </div>
         <div class="card"><div class="list-header"><div><h2>Document register</h2></div><div class="filters"><span id="docs-count" class="pill"></span><select id="doc-filter-type"></select><input id="doc-search" type="search" placeholder="Search documents" /></div></div>
-          <div class="table-wrap"><table><thead><tr><th>Number</th><th>Title</th><th>Rev</th><th>Status</th><th></th></tr></thead><tbody id="docs-body"></tbody></table></div><p id="docs-empty" class="empty">No documents match.</p></div>
+          <div id="docs-body" class="doc-folders"></div><p id="docs-empty" class="empty">No documents match.</p></div>
       </section>
     </main>
     <div id="toast" class="toast" role="status"></div>
