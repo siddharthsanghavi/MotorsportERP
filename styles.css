@@ -752,3 +752,11 @@ button.count-chip.on { outline: 2px solid currentColor; outline-offset: 1px; }
 .lap-table tr.best td { background: rgba(34, 197, 94, .12); }
 .lap-summary { margin-top: 6px; }
 .conclusion-box { width: 100%; min-height: 220px; resize: vertical; font: inherit; line-height: 1.5; }
+
+/* Car checks table: undo the generic .checks flex layout */
+.log-table.checks { display: table; }
+.log-table.checks thead th { width: auto; font-size: 12px; white-space: nowrap; }
+.log-table.checks thead th:first-child { width: 34%; }
+.log-table.checks td:nth-child(2) { width: 60px; text-align: center; }
+.log-table.checks td:nth-child(3) { width: 130px; white-space: nowrap; }
+.log-table.checks .yn { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
