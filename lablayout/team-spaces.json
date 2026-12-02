@@ -1,0 +1,816 @@
+{
+ "title": "Team spaces",
+ "note": "Sizes estimated from the hand sketch; adjust in Edit layout. Add new areas as more specs here.",
+ "rooms": [
+  {
+   "lablayout": 1,
+   "title": "Shop",
+   "room": {
+    "width": 30,
+    "depth": 23
+   },
+   "items": [
+    {
+     "kind": "door",
+     "name": "Roll-up door A",
+     "x": 0,
+     "y": 1.8,
+     "w": 0.4,
+     "d": 8.4
+    },
+    {
+     "kind": "door",
+     "name": "Roll-up door B",
+     "x": 0,
+     "y": 12.8,
+     "w": 0.4,
+     "d": 9.2
+    },
+    {
+     "kind": "custom",
+     "name": "1. Main toolbox",
+     "x": 0.9,
+     "y": 0,
+     "footprint": [
+      8.7,
+      2.5
+     ],
+     "front": [
+      104,
+      34
+     ],
+     "tab": "Toolboxes",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 104,
+       "h": 5
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 5,
+       "w": 104,
+       "h": 5
+      },
+      {
+       "name": "Drawer 3",
+       "type": "drawer",
+       "x": 0,
+       "y": 11,
+       "w": 104,
+       "h": 5
+      },
+      {
+       "name": "Drawer 4",
+       "type": "drawer",
+       "x": 0,
+       "y": 17,
+       "w": 104,
+       "h": 5
+      },
+      {
+       "name": "Drawer 5",
+       "type": "drawer",
+       "x": 0,
+       "y": 22,
+       "w": 104,
+       "h": 5
+      },
+      {
+       "name": "Drawer 6",
+       "type": "drawer",
+       "x": 0,
+       "y": 28,
+       "w": 104,
+       "h": 5
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "2. LV cart",
+     "x": 11,
+     "y": 0,
+     "footprint": [
+      6.1,
+      2
+     ],
+     "front": [
+      73,
+      34
+     ],
+     "tab": "Carts",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Top tray",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 73,
+       "h": 8
+      },
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 8,
+       "w": 73,
+       "h": 8
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 17,
+       "w": 73,
+       "h": 8
+      },
+      {
+       "name": "Bottom shelf",
+       "type": "drawer",
+       "x": 0,
+       "y": 25,
+       "w": 73,
+       "h": 8
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "3. Manufacturing cart",
+     "x": 19.2,
+     "y": 0,
+     "footprint": [
+      2.2,
+      1.8
+     ],
+     "front": [
+      26,
+      34
+     ],
+     "tab": "Carts",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Top tray",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 26,
+       "h": 11
+      },
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 11,
+       "w": 26,
+       "h": 11
+      },
+      {
+       "name": "Bottom shelf",
+       "type": "drawer",
+       "x": 0,
+       "y": 22,
+       "w": 26,
+       "h": 11
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "Shop desk 1",
+     "x": 25.5,
+     "y": 0,
+     "footprint": [
+      4.5,
+      7.5
+     ],
+     "front": [
+      54,
+      34
+     ],
+     "tab": "Desks",
+     "finish": "cabinet",
+     "worktop": true,
+     "cells": [
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 54,
+       "h": 11
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 11,
+       "w": 54,
+       "h": 11
+      },
+      {
+       "name": "Cabinet",
+       "type": "drawer",
+       "x": 0,
+       "y": 22,
+       "w": 54,
+       "h": 11
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "Shop desk 2",
+     "x": 25.5,
+     "y": 14.8,
+     "footprint": [
+      4.5,
+      8.2
+     ],
+     "front": [
+      54,
+      34
+     ],
+     "tab": "Desks",
+     "finish": "cabinet",
+     "worktop": true,
+     "cells": [
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 54,
+       "h": 11
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 11,
+       "w": 54,
+       "h": 11
+      },
+      {
+       "name": "Cabinet",
+       "type": "drawer",
+       "x": 0,
+       "y": 22,
+       "w": 54,
+       "h": 11
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "4. Work table",
+     "x": 2.3,
+     "y": 9.8,
+     "footprint": [
+      7.1,
+      2.6
+     ],
+     "front": [
+      85,
+      34
+     ],
+     "worktop": true,
+     "finish": "black",
+     "tab": "Tables",
+     "cells": [
+      {
+       "name": "Under-table (no storage)",
+       "type": "full",
+       "x": 0,
+       "y": 0,
+       "w": 85,
+       "h": 34
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "9. Welding table",
+     "x": 12,
+     "y": 8.6,
+     "footprint": [
+      11,
+      5.9
+     ],
+     "front": [
+      132,
+      34
+     ],
+     "worktop": true,
+     "finish": "black",
+     "tab": "Tables",
+     "cells": [
+      {
+       "name": "Under-table (no storage)",
+       "type": "full",
+       "x": 0,
+       "y": 0,
+       "w": 132,
+       "h": 34
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "6. Cabinet",
+     "x": 10,
+     "y": 20.25,
+     "footprint": [
+      5.3,
+      2.75
+     ],
+     "front": [
+      64,
+      34
+     ],
+     "tab": "Cabinets",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Shelf 1",
+       "type": "shelf",
+       "x": 0,
+       "y": 0,
+       "w": 64,
+       "h": 8
+      },
+      {
+       "name": "Shelf 2",
+       "type": "shelf",
+       "x": 0,
+       "y": 8,
+       "w": 64,
+       "h": 8
+      },
+      {
+       "name": "Shelf 3",
+       "type": "shelf",
+       "x": 0,
+       "y": 17,
+       "w": 64,
+       "h": 8
+      },
+      {
+       "name": "Shelf 4",
+       "type": "shelf",
+       "x": 0,
+       "y": 25,
+       "w": 64,
+       "h": 8
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "5. Cabinet",
+     "x": 15.3,
+     "y": 20.25,
+     "footprint": [
+      5.3,
+      2.75
+     ],
+     "front": [
+      64,
+      34
+     ],
+     "tab": "Cabinets",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Shelf 1",
+       "type": "shelf",
+       "x": 0,
+       "y": 0,
+       "w": 64,
+       "h": 8
+      },
+      {
+       "name": "Shelf 2",
+       "type": "shelf",
+       "x": 0,
+       "y": 8,
+       "w": 64,
+       "h": 8
+      },
+      {
+       "name": "Shelf 3",
+       "type": "shelf",
+       "x": 0,
+       "y": 17,
+       "w": 64,
+       "h": 8
+      },
+      {
+       "name": "Shelf 4",
+       "type": "shelf",
+       "x": 0,
+       "y": 25,
+       "w": 64,
+       "h": 8
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "4. Cabinet",
+     "x": 20.6,
+     "y": 20.25,
+     "footprint": [
+      4.9,
+      2.75
+     ],
+     "front": [
+      59,
+      34
+     ],
+     "tab": "Cabinets",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Shelf 1",
+       "type": "shelf",
+       "x": 0,
+       "y": 0,
+       "w": 59,
+       "h": 8
+      },
+      {
+       "name": "Shelf 2",
+       "type": "shelf",
+       "x": 0,
+       "y": 8,
+       "w": 59,
+       "h": 8
+      },
+      {
+       "name": "Shelf 3",
+       "type": "shelf",
+       "x": 0,
+       "y": 17,
+       "w": 59,
+       "h": 8
+      },
+      {
+       "name": "Shelf 4",
+       "type": "shelf",
+       "x": 0,
+       "y": 25,
+       "w": 59,
+       "h": 8
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "7. LV toolbox",
+     "x": 6.6,
+     "y": 21,
+     "footprint": [
+      2.3,
+      2
+     ],
+     "front": [
+      28,
+      34
+     ],
+     "tab": "Toolboxes",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 28,
+       "h": 11
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 11,
+       "w": 28,
+       "h": 11
+      },
+      {
+       "name": "Drawer 3",
+       "type": "drawer",
+       "x": 0,
+       "y": 22,
+       "w": 28,
+       "h": 11
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "8. Shelf",
+     "x": 0.9,
+     "y": 21.3,
+     "footprint": [
+      4.8,
+      1.7
+     ],
+     "front": [
+      58,
+      34
+     ],
+     "tab": "Shelves",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Shelf 1",
+       "type": "shelf",
+       "x": 0,
+       "y": 0,
+       "w": 58,
+       "h": 11
+      },
+      {
+       "name": "Shelf 2",
+       "type": "shelf",
+       "x": 0,
+       "y": 11,
+       "w": 58,
+       "h": 11
+      },
+      {
+       "name": "Shelf 3",
+       "type": "shelf",
+       "x": 0,
+       "y": 22,
+       "w": 58,
+       "h": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lablayout": 1,
+   "title": "Trailer",
+   "room": {
+    "width": 32,
+    "depth": 8.5
+   },
+   "items": [
+    {
+     "kind": "door",
+     "name": "Rear ramp door",
+     "x": 0,
+     "y": 0.2,
+     "w": 0.4,
+     "d": 8.1
+    },
+    {
+     "kind": "door",
+     "name": "Side door",
+     "x": 25.4,
+     "y": 8.1,
+     "w": 2.4,
+     "d": 0.4
+    },
+    {
+     "kind": "custom",
+     "name": "Nose bulkhead",
+     "x": 28.9,
+     "y": 0,
+     "footprint": [
+      0.3,
+      8.5
+     ],
+     "front": [
+      4,
+      34
+     ],
+     "color": "#333333",
+     "tab": "Structure",
+     "cells": [
+      {
+       "name": "Wall",
+       "type": "full",
+       "x": 0,
+       "y": 0,
+       "w": 4,
+       "h": 34
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "2. LV cart",
+     "x": 1.8,
+     "y": 0,
+     "footprint": [
+      5.6,
+      2.2
+     ],
+     "front": [
+      67,
+      34
+     ],
+     "tab": "Carts",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Top tray",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 67,
+       "h": 8
+      },
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 8,
+       "w": 67,
+       "h": 8
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 17,
+       "w": 67,
+       "h": 8
+      },
+      {
+       "name": "Bottom shelf",
+       "type": "drawer",
+       "x": 0,
+       "y": 25,
+       "w": 67,
+       "h": 8
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "1. Main toolbox",
+     "x": 17.3,
+     "y": 6.5,
+     "footprint": [
+      7.1,
+      2
+     ],
+     "front": [
+      85,
+      34
+     ],
+     "tab": "Toolboxes",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 85,
+       "h": 5
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 5,
+       "w": 85,
+       "h": 5
+      },
+      {
+       "name": "Drawer 3",
+       "type": "drawer",
+       "x": 0,
+       "y": 11,
+       "w": 85,
+       "h": 5
+      },
+      {
+       "name": "Drawer 4",
+       "type": "drawer",
+       "x": 0,
+       "y": 17,
+       "w": 85,
+       "h": 5
+      },
+      {
+       "name": "Drawer 5",
+       "type": "drawer",
+       "x": 0,
+       "y": 22,
+       "w": 85,
+       "h": 5
+      },
+      {
+       "name": "Drawer 6",
+       "type": "drawer",
+       "x": 0,
+       "y": 28,
+       "w": 85,
+       "h": 5
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "7. LV toolbox",
+     "x": 25.5,
+     "y": 0,
+     "footprint": [
+      3,
+      1.6
+     ],
+     "front": [
+      36,
+      34
+     ],
+     "tab": "Toolboxes",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 36,
+       "h": 11
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 11,
+       "w": 36,
+       "h": 11
+      },
+      {
+       "name": "Drawer 3",
+       "type": "drawer",
+       "x": 0,
+       "y": 22,
+       "w": 36,
+       "h": 11
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "9. Nose storage",
+     "x": 29.4,
+     "y": 0.4,
+     "footprint": [
+      2.4,
+      7.7
+     ],
+     "front": [
+      29,
+      34
+     ],
+     "tab": "Storage",
+     "finish": "cabinet",
+     "cells": [
+      {
+       "name": "Shelf 1",
+       "type": "shelf",
+       "x": 0,
+       "y": 0,
+       "w": 29,
+       "h": 11
+      },
+      {
+       "name": "Shelf 2",
+       "type": "shelf",
+       "x": 0,
+       "y": 11,
+       "w": 29,
+       "h": 11
+      },
+      {
+       "name": "Shelf 3",
+       "type": "shelf",
+       "x": 0,
+       "y": 22,
+       "w": 29,
+       "h": 11
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
