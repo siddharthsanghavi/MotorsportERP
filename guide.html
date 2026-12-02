@@ -27,11 +27,13 @@
         <p class="nav-group">Shop & track</p>
         <a class="tab" href="machine-shop.html"><span>Manufacturing</span></a>
         <a class="tab" href="stock.html"><span>Stock & tools</span></a>
+        <a class="tab" href="layout.html"><span>Shop layout</span></a>
         <a class="tab" href="testing.html"><span>Testing</span></a>
         <p class="nav-group">Money</p>
         <a class="tab" href="purchasing.html"><span>Purchasing</span></a>
         <a class="tab" href="vendors.html"><span>Vendors</span></a>
         <a class="tab" href="budget.html"><span>Budget</span></a>
+        <a class="tab" href="sponsors.html"><span>Sponsors</span></a>
         <p class="nav-group">People</p>
         <a class="tab" href="team.html"><span>Team</span></a>
         <p class="nav-group">Help</p>
@@ -39,7 +41,9 @@
         <a class="tab" href="roadmap.html"><span>Roadmap</span></a>
       </nav>
 
-      <section id="guide" class="view active">
+      <section id="guide" class="view active"><h2>Shop layout</h2><ul><li>Draw the shop and place benches, cabinets and machines (Edit layout), track what is in each drawer (Inventory), and book furniture for events (Events).</li><li><b>Send stock list to layout</b> copies your stock as lines like <i>3x M6 bolt</i>, grouped by location, so you can paste a bin's lines into the matching drawer.</li><li><b>Open full screen</b> gives the editor the whole window. It saves in this browser and is included in the workspace backup.</li></ul></section>
+<section id="guide" class="view active"><h2>Sponsors</h2><ul><li>Add a company with what you're asking for (sponsorship, in-kind, shop tour), the amount, an owner and a next step with a due date.</li><li>Drag cards across the <b>Pipeline</b> to change stage. The weighted total counts each deal by its chance of closing.</li><li>Open a company to add its people (pick who they report to, to build the tree), log calls, meetings and emails, and draft a cold email from a template. Drafting an email logs it and moves a Prospect to Contacted.</li><li><b>Follow-ups</b> lists next steps by date; overdue ones also land in the owner's notifications. Edit the templates under <b>Email templates</b>.</li></ul></section>
+<section id="guide" class="view active">
         <div class="card"><h2>How to use MotorsportERP</h2><p class="hint">One section per page. Data lives in this browser (localStorage), so back up regularly from Workspace ▾.</p>
           <nav class="guide-toc"><a href="#g-overview">Overview</a><a href="#g-design">Design</a><a href="#g-parts">Parts</a><a href="#g-assembly">Assembly</a><a href="#g-documents">Documents</a><a href="#g-manufacturing">Manufacturing</a><a href="#g-stock">Stock & tools</a><a href="#g-testing">Testing</a><a href="#g-purchasing">Purchasing</a><a href="#g-vendors">Vendors</a><a href="#g-budget">Budget</a><a href="#g-team">Team</a><a href="#g-bugs">Reporting a bug</a></nav></div>
         <div class="card guide-card" id="g-overview"><div class="list-header"><h2>Overview</h2><a class="secondary button-link" href="index.html">Open Overview</a></div><ul><li>Counts across the team, <b>Waiting on you</b> (everything that needs your sign-off or action), and the audit log of who did what.</li><li>Use <b>Acting as</b> in the header to switch person and see what each role can do. Roles are enforced in the page only, not as real security.</li><li>The 🔔 bell holds your notifications. <b>Workspace ▾</b> loads demo data, downloads or restores a backup (Admin), lists bug reports and clears the workspace.</li></ul></div>
@@ -68,6 +72,8 @@
     <script src="funds.js"></script>
     <script src="bugs.js"></script>
     <script src="design.js"></script>
+    <script src="sponsors.js"></script>
+    <script src="layout.js"></script>
     <script src="boot.js"></script>
     <script src="ui.js"></script>
   </body>
