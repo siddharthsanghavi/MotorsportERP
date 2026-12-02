@@ -308,19 +308,53 @@
      ],
      "front": [
       132,
-      34
+      36
      ],
-     "worktop": true,
+     "worktop": "Fixture table top",
      "finish": "black",
      "tab": "Tables",
      "cells": [
       {
-       "name": "Under-table (no storage)",
+       "name": "Under-table fixture cabinet",
+       "type": "door",
+       "x": 66,
+       "y": 6,
+       "w": 54,
+       "h": 30
+      },
+      {
+       "name": "Under-table floor (leads, hoses, stock)",
+       "type": "full",
+       "x": 0,
+       "y": 6,
+       "w": 66,
+       "h": 30
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "Gas cylinder",
+     "x": 10.8,
+     "y": 8.8,
+     "footprint": [
+      1,
+      1
+     ],
+     "front": [
+      12,
+      36
+     ],
+     "color": "#7a1f2b",
+     "tab": "Welding",
+     "cells": [
+      {
+       "name": "Cylinder",
        "type": "full",
        "x": 0,
        "y": 0,
-       "w": 132,
-       "h": 34
+       "w": 12,
+       "h": 36
       }
      ]
     },
@@ -335,42 +369,76 @@
      ],
      "front": [
       64,
-      34
+      84
      ],
      "tab": "Cabinets",
      "finish": "cabinet",
+     "color": "#d64541",
+     "map_label": "6. Cabinet",
      "cells": [
       {
-       "name": "Shelf 1",
+       "name": "Top (boxes)",
        "type": "shelf",
        "x": 0,
        "y": 0,
        "w": 64,
-       "h": 8
+       "h": 10
       },
       {
-       "name": "Shelf 2",
+       "name": "Driveline",
        "type": "shelf",
        "x": 0,
-       "y": 8,
+       "y": 10,
        "w": 64,
-       "h": 8
+       "h": 10
       },
       {
-       "name": "Shelf 3",
+       "name": "Suspension",
        "type": "shelf",
        "x": 0,
-       "y": 17,
+       "y": 20,
        "w": 64,
-       "h": 8
+       "h": 10
       },
       {
-       "name": "Shelf 4",
+       "name": "Shelf 4 (misc. bins)",
        "type": "shelf",
        "x": 0,
-       "y": 25,
+       "y": 30,
        "w": 64,
-       "h": 8
+       "h": 10
+      },
+      {
+       "name": "Driver interfaces",
+       "type": "shelf",
+       "x": 0,
+       "y": 40,
+       "w": 64,
+       "h": 10
+      },
+      {
+       "name": "Shelf 6 (fastener kits)",
+       "type": "shelf",
+       "x": 0,
+       "y": 50,
+       "w": 64,
+       "h": 10
+      },
+      {
+       "name": "Shelf 7 (bins)",
+       "type": "shelf",
+       "x": 0,
+       "y": 60,
+       "w": 64,
+       "h": 10
+      },
+      {
+       "name": "Floor",
+       "type": "shelf",
+       "x": 0,
+       "y": 70,
+       "w": 64,
+       "h": 10
       }
      ]
     },
@@ -385,42 +453,52 @@
      ],
      "front": [
       64,
-      34
+      84
      ],
      "tab": "Cabinets",
      "finish": "cabinet",
+     "color": "#d64541",
+     "map_label": "5. Cabinet",
      "cells": [
       {
-       "name": "Shelf 1",
+       "name": "Top shelf",
        "type": "shelf",
        "x": 0,
        "y": 0,
        "w": 64,
-       "h": 8
+       "h": 16
       },
       {
-       "name": "Shelf 2",
+       "name": "Shelf 2 (chargers)",
        "type": "shelf",
        "x": 0,
-       "y": 8,
+       "y": 16,
        "w": 64,
-       "h": 8
+       "h": 16
       },
       {
-       "name": "Shelf 3",
+       "name": "Sorted fasteners",
        "type": "shelf",
        "x": 0,
-       "y": 17,
+       "y": 32,
        "w": 64,
-       "h": 8
+       "h": 16
       },
       {
-       "name": "Shelf 4",
+       "name": "Shelf 4 (bins)",
        "type": "shelf",
        "x": 0,
-       "y": 25,
+       "y": 48,
        "w": 64,
-       "h": 8
+       "h": 16
+      },
+      {
+       "name": "Floor",
+       "type": "shelf",
+       "x": 0,
+       "y": 64,
+       "w": 64,
+       "h": 16
       }
      ]
     },
@@ -435,42 +513,52 @@
      ],
      "front": [
       59,
-      34
+      84
      ],
      "tab": "Cabinets",
      "finish": "cabinet",
+     "color": "#d64541",
+     "map_label": "4. Cabinet",
      "cells": [
       {
-       "name": "Shelf 1",
+       "name": "Top shelf",
        "type": "shelf",
        "x": 0,
        "y": 0,
        "w": 59,
-       "h": 8
+       "h": 16
       },
       {
        "name": "Shelf 2",
        "type": "shelf",
        "x": 0,
-       "y": 8,
+       "y": 16,
        "w": 59,
-       "h": 8
+       "h": 16
       },
       {
        "name": "Shelf 3",
        "type": "shelf",
        "x": 0,
-       "y": 17,
+       "y": 32,
        "w": 59,
-       "h": 8
+       "h": 16
       },
       {
        "name": "Shelf 4",
        "type": "shelf",
        "x": 0,
-       "y": 25,
+       "y": 48,
        "w": 59,
-       "h": 8
+       "h": 16
+      },
+      {
+       "name": "Floor",
+       "type": "shelf",
+       "x": 0,
+       "y": 64,
+       "w": 59,
+       "h": 16
       }
      ]
     },
