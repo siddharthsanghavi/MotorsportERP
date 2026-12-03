@@ -899,6 +899,470 @@
      ]
     }
    ]
+  },
+  {
+   "lablayout": 1,
+   "title": "Cage room",
+   "room": {
+    "width": 8,
+    "depth": 12
+   },
+   "items": [
+    {
+     "kind": "door",
+     "name": "Cage gate",
+     "x": 2.5,
+     "y": 11.6,
+     "w": 3,
+     "d": 0.4
+    },
+    {
+     "kind": "custom",
+     "name": "Steel shelving",
+     "x": 0,
+     "y": 0.3,
+     "footprint": [
+      2,
+      6
+     ],
+     "front": [
+      72,
+      84
+     ],
+     "tab": "Shelves",
+     "finish": "black",
+     "cells": [
+      {
+       "name": "Top (black totes)",
+       "type": "shelf",
+       "x": 0,
+       "y": 0,
+       "w": 72,
+       "h": 16
+      },
+      {
+       "name": "Shelf 2 (yellow tote, sheet stock)",
+       "type": "shelf",
+       "x": 0,
+       "y": 16,
+       "w": 72,
+       "h": 16
+      },
+      {
+       "name": "Shelf 3 (totes)",
+       "type": "shelf",
+       "x": 0,
+       "y": 32,
+       "w": 72,
+       "h": 16
+      },
+      {
+       "name": "Shelf 4 (boxes)",
+       "type": "shelf",
+       "x": 0,
+       "y": 48,
+       "w": 72,
+       "h": 16
+      },
+      {
+       "name": "Floor (yellow tote)",
+       "type": "shelf",
+       "x": 0,
+       "y": 64,
+       "w": 72,
+       "h": 16
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "Westward tool chest",
+     "x": 0,
+     "y": 6.8,
+     "footprint": [
+      1.6,
+      3.6
+     ],
+     "front": [
+      42,
+      60
+     ],
+     "tab": "Toolboxes",
+     "finish": "cabinet",
+     "color": "#c0392b",
+     "worktop": "Lid tray",
+     "cells": [
+      {
+       "name": "Top chest L1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Top chest L2",
+       "type": "drawer",
+       "x": 0,
+       "y": 5,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Top chest L3",
+       "type": "drawer",
+       "x": 0,
+       "y": 10,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Top chest L4",
+       "type": "drawer",
+       "x": 0,
+       "y": 15,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Top chest L5",
+       "type": "drawer",
+       "x": 0,
+       "y": 20,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Top chest L6",
+       "type": "drawer",
+       "x": 0,
+       "y": 25,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Middle drawer",
+       "type": "drawer",
+       "x": 0,
+       "y": 30,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Lower L1",
+       "type": "drawer",
+       "x": 0,
+       "y": 35,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Lower L2",
+       "type": "drawer",
+       "x": 0,
+       "y": 40,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Lower L3",
+       "type": "drawer",
+       "x": 0,
+       "y": 45,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Lower L4",
+       "type": "drawer",
+       "x": 0,
+       "y": 50,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Lower L5",
+       "type": "drawer",
+       "x": 0,
+       "y": 55,
+       "w": 21,
+       "h": 5
+      },
+      {
+       "name": "Shavy",
+       "type": "drawer",
+       "x": 21,
+       "y": 0,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Allen keys",
+       "type": "drawer",
+       "x": 21,
+       "y": 6,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Top chest R3",
+       "type": "drawer",
+       "x": 21,
+       "y": 13,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Top chest R4",
+       "type": "drawer",
+       "x": 21,
+       "y": 20,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Wrenches + sockets",
+       "type": "drawer",
+       "x": 21,
+       "y": 26,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Lower R1",
+       "type": "drawer",
+       "x": 21,
+       "y": 33,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Live center",
+       "type": "drawer",
+       "x": 21,
+       "y": 40,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Lower R3",
+       "type": "drawer",
+       "x": 21,
+       "y": 46,
+       "w": 21,
+       "h": 6
+      },
+      {
+       "name": "Sockets + mallets",
+       "type": "drawer",
+       "x": 21,
+       "y": 53,
+       "w": 21,
+       "h": 6
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "Tire stacks",
+     "x": 5.4,
+     "y": 0,
+     "footprint": [
+      2.6,
+      3.2
+     ],
+     "front": [
+      30,
+      48
+     ],
+     "color": "#222222",
+     "tab": "Tires",
+     "cells": [
+      {
+       "name": "Race tires",
+       "type": "full",
+       "x": 0,
+       "y": 0,
+       "w": 15,
+       "h": 48
+      },
+      {
+       "name": "Used / wets",
+       "type": "full",
+       "x": 15,
+       "y": 0,
+       "w": 15,
+       "h": 48
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "Husky rolling cabinet",
+     "x": 6.3,
+     "y": 3.6,
+     "footprint": [
+      1.7,
+      4.4
+     ],
+     "front": [
+      52,
+      40
+     ],
+     "tab": "Toolboxes",
+     "finish": "cabinet",
+     "color": "#c0392b",
+     "worktop": "Top (stock, blanks)",
+     "cells": [
+      {
+       "name": "Top drawer (DO NOT TOUCH)",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "L2",
+       "type": "drawer",
+       "x": 0,
+       "y": 6,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "L3",
+       "type": "drawer",
+       "x": 0,
+       "y": 13,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "L4",
+       "type": "drawer",
+       "x": 0,
+       "y": 20,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "L5",
+       "type": "drawer",
+       "x": 0,
+       "y": 26,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "L6",
+       "type": "drawer",
+       "x": 0,
+       "y": 33,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "R1",
+       "type": "drawer",
+       "x": 26,
+       "y": 0,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "R2",
+       "type": "drawer",
+       "x": 26,
+       "y": 6,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "Drill bit set",
+       "type": "drawer",
+       "x": 26,
+       "y": 13,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "Finished",
+       "type": "drawer",
+       "x": 26,
+       "y": 20,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "R5",
+       "type": "drawer",
+       "x": 26,
+       "y": 26,
+       "w": 26,
+       "h": 6
+      },
+      {
+       "name": "R6",
+       "type": "drawer",
+       "x": 26,
+       "y": 33,
+       "w": 26,
+       "h": 6
+      }
+     ]
+    },
+    {
+     "kind": "custom",
+     "name": "Filing cabinet",
+     "x": 6.5,
+     "y": 8.4,
+     "footprint": [
+      1.5,
+      2.2
+     ],
+     "front": [
+      18,
+      52
+     ],
+     "tab": "Cabinets",
+     "finish": "maple",
+     "cells": [
+      {
+       "name": "Drawer 1",
+       "type": "drawer",
+       "x": 0,
+       "y": 0,
+       "w": 18,
+       "h": 13
+      },
+      {
+       "name": "Drawer 2",
+       "type": "drawer",
+       "x": 0,
+       "y": 13,
+       "w": 18,
+       "h": 13
+      },
+      {
+       "name": "Drawer 3",
+       "type": "drawer",
+       "x": 0,
+       "y": 26,
+       "w": 18,
+       "h": 13
+      },
+      {
+       "name": "Drawer 4",
+       "type": "drawer",
+       "x": 0,
+       "y": 39,
+       "w": 18,
+       "h": 13
+      }
+     ]
+    }
+   ]
   }
  ]
 }
