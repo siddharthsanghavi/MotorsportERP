@@ -12,19 +12,21 @@
    "items": [
     {
      "kind": "door",
-     "name": "Roll-up door A",
+     "name": "Garage door A (roll-up)",
      "x": 0,
      "y": 1.8,
      "w": 0.4,
-     "d": 8.4
+     "d": 8.4,
+     "door_type": "rollup"
     },
     {
      "kind": "door",
-     "name": "Roll-up door B",
+     "name": "Garage door B (roll-up)",
      "x": 0,
      "y": 12.8,
      "w": 0.4,
-     "d": 9.2
+     "d": 9.2,
+     "door_type": "rollup"
     },
     {
      "kind": "custom",
