@@ -142,3 +142,36 @@ EXT.inbox.push((u) => [
   ...read("moves").filter((m) => m.status === "Scheduled" && m.assigneeId === u.id).map((m) => `Move ${m.pieceName} → ${toLabel(m)}${m.when ? ` (${m.when})` : ""}`)]);
 // Anyone who had Events mode open lands in Edit layout instead.
 try { if (localStorage.getItem("lablayout-mode") === "event") localStorage.setItem("lablayout-mode", "edit"); } catch { /* storage blocked */ }
+
+// Demo drawer contents: fills every drawer and shelf in the team spaces with typical FSAE shop stock, picked by the piece and drawer names.
+const DEMO_STOCK = [
+  [/welding|cylinder|fixture/i, ["TIG filler rod 4130 1/16\"", "Tungsten 2% lanthanated 3/32\"", "Welding gloves", "Tube fixture clamps", "Ceramic cups #7", "Anti-spatter spray", "Tube notcher bits", "Chromoly tube offcuts"]],
+  [/charger/i, ["LiPo charger", "Balance leads", "Battery charger 12V", "USB-C chargers", "Fire-safe charging bag", "Spare LV battery pack"]],
+  [/fastener|bins|husky|drill/i, ["M6x1.0x20 SHCS", "M8x1.25x30 hex bolts", "M5 nyloc nuts", "AN3 bolts", "AN960 washers", "Safety wire .032\"", "Rivnuts M5", "Cotter pins", "Clevis pins 1/4\"", "Drill bits (jobber set)", "Cleco fasteners"]],
+  [/driveline/i, ["520 chain (spare)", "Master links", "Rear sprocket 40T", "CV boot kit", "Tripod bearings", "Diff mount spacers", "Chain lube"]],
+  [/suspension/i, ["Rod ends 3/8\"", "Spherical bearings", "Pushrod blanks", "Bellcrank spacers", "Shock spring 350 lb/in", "Upright shims", "Tie rod jam nuts"]],
+  [/driver|interface/i, ["Steering wheel quick release", "Pedal box spring", "Seat foam", "Harness (5-point)", "Head restraint pad", "Throttle cable"]],
+  [/lv|electr/i, ["Deutsch DTM connectors", "Crimp pins 20 AWG", "Heat shrink assortment", "Wire 18 AWG TXL red", "Multimeter", "Crimper (Deutsch)", "CAN termination resistors", "Zip ties 8\"", "Fuses 5A/10A"]],
+  [/manufactur|cart/i, ["Calipers 6\"", "Deburring tool", "Center punch", "Scribe", "Taps M5/M6/M8", "Files (set)", "Cutting fluid", "Sandpaper 120/240"]],
+  [/tire|wets/i, ["Hoosier slicks 16x7.5-10", "Wet tires 16x7.5-10", "Tire pressure gauge", "Valve stems"]],
+  [/tote|sheet|shelving|boxes/i, ["Carbon fibre offcuts", "Aluminium sheet 0.063\"", "Foam core", "Body panel spares", "Mould release wax", "Peel ply roll"]],
+  [/filing|desk/i, ["Rules binder", "Design report printouts", "Tech inspection sheets", "Sharpies", "Label maker tape", "Receipts folder"]],
+  [/toolbox|chest|wrench|socket|allen|drawer/i, ["Socket set 3/8\" metric", "Combination wrenches 8–19mm", "Allen keys metric", "Torque wrench 10–60 Nm", "Screwdrivers (set)", "Pliers", "Dead blow mallet", "Safety wire pliers", "Breaker bar", "Pick set"]],
+  [/./, ["Shop rags", "Brake cleaner", "Gloves (nitrile)", "Painter's tape", "Spare zip ties", "Loctite 243"]]];
+OPS["layout-demo-stock"] = () => {
+  const P = JSON.parse(localStorage.getItem(KEYS.shopLayout) || "null"); if (!P?.rooms) return flash("Load the team spaces first.");
+  if (!confirm("Fill every drawer and shelf with random demo stock? This replaces the drawer contents tracked in this browser.")) return;
+  const pick = (a, n) => [...a].sort(() => Math.random() - 0.5).slice(0, n); let count = 0;
+  P.rooms.forEach((room) => {
+    if (!room.storeKey) return; let S = {}; try { S = JSON.parse(localStorage.getItem(room.storeKey) || "{}") || {}; } catch { /* start fresh */ }
+    S.items = { pool: [] }; S.out ||= []; S.log ||= []; S.names ||= {}; S.people ||= []; S.slots ||= {};
+    room.units.forEach((u) => (u.grid?.cells || []).forEach((c) => {
+      if (/no storage|wall|cylinder$|DO NOT TOUCH/i.test(c.name)) return;
+      const pool = DEMO_STOCK.find(([re]) => re.test(c.name) && !/^(drawer|shelf|top|floor|l\d|r\d)/i.test(c.name))?.[1] || DEMO_STOCK.find(([re]) => re.test(u.name))[1];
+      S.names[c.id] ||= c.name; S.items[c.id] = pick(pool, 2 + Math.floor(Math.random() * 4)).map((t) => ({ t, q: /bolt|nut|washer|pin|rod|connector|ties|fuse|rivnut|cleco|resistor|stem|sheets|offcut|sandpaper|tungsten|cup|wire|link|shim|spacer|rag|glove|tape|bearing|rod end/i.test(t) ? 5 + Math.floor(Math.random() * 46) : 1 + Math.floor(Math.random() * 3) })); count++;
+    }));
+    localStorage.setItem(room.storeKey, JSON.stringify(S));
+  });
+  const f = document.getElementById("layout-frame"); if (f) f.src = f.src;
+  flash(`Filled ${count} drawers and shelves with demo stock.`);
+};
