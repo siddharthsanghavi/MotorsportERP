@@ -1,6 +1,6 @@
-# Roll-up garage door type (upstream to LabLayout)
+# Roll-up and fold-down ramp door types (upstream to LabLayout)
 
-MotorsportERP added a fifth door type to its copy of LabLayout (`lablayout/builder.html`). This note gives the exact changes so they can be applied to `site/builder.html` in the LabLayout repo.
+MotorsportERP added two door types (`rollup` and `ramp`) to its copy of LabLayout (`lablayout/builder.html`). This note gives the exact changes so they can be applied to `site/builder.html` in the LabLayout repo.
 
 ## What it does
 
@@ -12,9 +12,22 @@ MotorsportERP added a fifth door type to its copy of LabLayout (`lablayout/build
 - **Exported tracker:** it draws the same way in the exported tracker HTML.
 - **Layout spec:** a door item can set `"door_type": "rollup"`. Any other type works too: `"swing"`, `"double"`, `"slide"` or `"open"`.
 
+## Fold-down ramp door (`ramp`)
+
+- **What it's for:** a trailer's rear door that folds down into a ramp. It's listed as "Fold-down ramp door" in the Doorway dropdown.
+- **On the plan:** a heavy solid line across the opening, plus a dashed outline of the lowered ramp **outside** the wall. The ramp is drawn 6 ft long, or as long as the door is wide if that's shorter, so you can see the clear space needed behind the trailer to drop it.
+- **Code:** add this after the `rollup` branch in each drawing function, using `t` in `doorG` and `f.dt` in the tracker:
+
+```js
+ else if(t==='ramp'){const k=-sg*Math.min(L,6);o.push(`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${c}" stroke-width="${sw*2.4}"/><path d="M${A[0]} ${A[1]}L${A[0]+n[0]*k} ${A[1]+n[1]*k}L${B[0]+n[0]*k} ${B[1]+n[1]*k}L${B[0]} ${B[1]}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}"/>`)}
+```
+
+- **Dropdown entry:** `['ramp','Fold-down ramp door'],` goes after the `rollup` entry.
+- **Spec:** a door item can set `"door_type": "ramp"`.
+
 ## Changes to `site/builder.html`
 
-There are four edits. Both drawing functions already have a branch for `slide`, and the new `rollup` branch goes directly after it.
+There are five edits. Both drawing functions already have a branch for `slide`, and the new `rollup` branch goes directly after it.
 
 ### 1. Editor plan drawing (`doorG`, uses `t`)
 
@@ -48,10 +61,21 @@ Watch which variable each function uses. Putting `f.dt` in the editor's `doorG` 
 +u={id,name:it.name||'Door',mapOnly:true,kind:'door',...(it.door_type?{dtype:it.door_type}:{}),
 ```
 
+### 5. Spec import: doors that open outward
+
+Doors already have an "opens outward" setting (`u.out`), but specs had no way to set it. Add this to the same line as edit 4:
+
+```diff
+-...(it.door_type?{dtype:it.door_type}:{}),
++...(it.door_type?{dtype:it.door_type}:{}),...(it.opens_out?{out:true}:{}),
+```
+
+Then `{ "kind": "door", …, "opens_out": true }` swings the door out of the room.
+
 ## Docs to update upstream
 
-- **`site/AI_LAYOUT_GUIDE.md`:** add a `door_type` row to the item fields table, described as `swing | double | slide | open | rollup` (doors only).
-- **`FEATURES.md`:** in the Doors section, change "Door types: swing, double and sliding" to "Door types: swing, double, sliding and roll-up garage doors".
+- **`site/AI_LAYOUT_GUIDE.md`:** add a `door_type` row to the item fields table, described as `swing | double | slide | open | rollup | ramp` (doors only), and an `opens_out` row: true makes the door swing out of the room.
+- **`FEATURES.md`:** in the Doors section, change "Door types: swing, double and sliding" to "Door types: swing, double, sliding, roll-up garage doors and fold-down ramp doors".
 - **Optional library piece:** a `rollup` piece such as "Roll-up door 10 ft" with `fp:[10,.4]` and `dt:'rollup'`, alongside `door2` and `slide`.
 
 ## Example spec
