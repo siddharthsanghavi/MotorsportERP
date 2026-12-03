@@ -3,18 +3,26 @@
 // Budget spend comes only from purchases. Loaded after carlog.js.
 Object.assign(KEYS, { funds: "motorsport-erp-funds" });
 nouns.funds = "funding account";
-const DEFAULT_FUNDS = ["KSU Foundation", "Fund 1300", "Johnson", "Department", "Team total", "PayPal"];
+const DEFAULT_FUNDS = ["KSU Foundation", "Fund 1300", "Johnson", "Department", "Team total", "PayPal", "First Horizon Bank"];
+const FUND_NOTES = { "First Horizon Bank": "Team card account" };
 const SPENT = ["Ordered", "Received"];
 
 const funds = () => read("funds");
 const fundName = (fid) => funds().find((f) => f.id === fid)?.name || "";
 const canManageFunds = (u = me()) => has("Admin", u) || has("Budget Manager", u);
-function ensureFunds() { if (!read("funds").length) write("funds", DEFAULT_FUNDS.map((name) => ({ id: id(), name, balance: "", notes: "" }))); }
+function ensureFunds() {
+  const list = read("funds"); if (!list.length) return write("funds", DEFAULT_FUNDS.map((name) => ({ id: id(), name, balance: "", notes: FUND_NOTES[name] || "" })));
+  // Accounts added after a browser first set up its funds (once each, so a removed account stays removed).
+  const added = JSON.parse(localStorage.getItem("merp-funds-added") || "[]"); const missing = ["First Horizon Bank"].filter((n) => !added.includes(n));
+  if (!missing.length) return; missing.filter((n) => !list.some((f) => f.name === n)).forEach((name) => list.push({ id: id(), name, balance: "", notes: FUND_NOTES[name] || "" }));
+  write("funds", list); localStorage.setItem("merp-funds-added", JSON.stringify([...added, ...missing]));
+}
 const sum = (rows) => rows.reduce((t, x) => t + Number(x.amount || 0), 0);
 
 // Purchase form: submit date, budget, fund.
 function renderPurchaseExtras() {
   ensureFunds(); const f = $("#purchase-form"); if (!f.elements.submittedAt.value) f.elements.submittedAt.value = todayISO();
+  const ok = can("create", "purchases"); f.querySelectorAll("input,select,textarea,button").forEach((el) => { el.disabled = !ok; }); let n = document.getElementById("purchase-lock"); if (!n) { n = document.createElement("p"); n.id = "purchase-lock"; n.className = "hint"; f.before(n); } n.textContent = ok ? "" : whyNot["create:purchases"];
   const sel = $("#purchase-fund"); const cur = sel.value; sel.innerHTML = `<option value="">— Pick a fund —</option>` + funds().map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join(""); sel.value = cur;
 }
 renderPurchases = function () {
@@ -76,7 +84,7 @@ renderBudgets = function () {
 
 // Demo: balances, and every demo purchase attributed to a fund with a submit date.
 EXT.seeds.push((team) => {
-  write("funds", [["KSU Foundation", 15000, "Donations held by the foundation"], ["Fund 1300", 8000, "University student-org fund"], ["Johnson", 5000, "Named gift fund"], ["Department", 6000, "Department support"], ["Team total", 2500, "Team dues and fundraising"], ["PayPal", 1200, "Online donations"]].map(([name, balance, notes]) => ({ id: id(), name, balance: String(balance), notes })));
+  write("funds", [["KSU Foundation", 15000, "Donations held by the foundation"], ["Fund 1300", 8000, "University student-org fund"], ["Johnson", 5000, "Named gift fund"], ["Department", 6000, "Department support"], ["Team total", 2500, "Team dues and fundraising"], ["PayPal", 1200, "Online donations"], ["First Horizon Bank", 3000, "Team card account"]].map(([name, balance, notes]) => ({ id: id(), name, balance: String(balance), notes })));
   const F = Object.fromEntries(funds().map((f) => [f.name, f.id])); const admin = team.find((m) => m.roles.includes("Admin"))?.id || team[0].id;
   const pick = { Powertrain: "KSU Foundation", Electrical: "Fund 1300", Suspension: "Johnson", "Safety equipment": "Department" };
   const list = read("purchases");

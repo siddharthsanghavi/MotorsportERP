@@ -18,7 +18,8 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&":
 const SUBSYSTEMS = ["Powertrain", "Suspension", "Brakes", "Electronics", "Chassis", "Aero"];
 
 // ---------- Roles & permissions ----------
-// A member holds any number of roles. Everyone can submit work (parts, purchase requests, shop jobs, design reviews);
+// A member holds any number of roles. Everyone can submit work (parts, shop jobs, design reviews); purchase requests come from
+// subteam leads and leadership, and the VP / President review them before they go to the school;
 // roles unlock approving, managing, and deleting.
 const ROLES = {
   "Admin": "Manages the team roster and can do everything",
@@ -60,7 +61,8 @@ function can(action, key, row) {
   if (action === "advance" && row && FINAL[key] && row.status === FINAL[key]) return false;
   const isAdmin = u.roles.includes("Admin");
   switch (`${action}:${key}`) {
-    case "create:parts": case "create:purchases": case "create:jobs": case "create:approvals": return true;
+    case "create:purchases": return isLeader(u) || (u.leads || []).length > 0 || has("Purchasing Approver", u);
+    case "create:parts": case "create:jobs": case "create:approvals": return true;
     case "create:budgets": case "delete:budgets": return has("Budget Manager");
     case "advance:parts": return true;
     case "delete:parts": case "reparent:parts": return row ? leads(row.subsystem) : SUBSYSTEMS.some((s) => leads(s));
@@ -101,7 +103,7 @@ function can(action, key, row) {
     default: { for (const f of EXT.can) { const r = f(action, key, row, u); if (r !== undefined) return r; } return false; }
   }
 }
-const whyNot = { "advance:purchases": `Needs Purchasing Approver (and not your own request). Quotes over ${PURCHASE_LEADERSHIP_LIMIT} need the President, VP or Chief Mechanic.`, "advance:approvals": "Needs Design Review Approver (and not your own submission)", "create:budgets": "Needs Budget Manager" };
+const whyNot = { "advance:purchases": `Needs Purchasing Approver (and not your own request). Quotes over ${PURCHASE_LEADERSHIP_LIMIT} need the President, VP or Chief Mechanic.`, "advance:approvals": "Needs Design Review Approver (and not your own submission)", "create:budgets": "Needs Budget Manager", "create:purchases": "Only subteam leads and leadership can submit purchase requests. Ask your lead to put in the order form." };
 
 function logEvent(text) {
   write("log", [...read("log"), { id: id(), who: me().name, text, at: new Date().toISOString() }].slice(-200));
@@ -404,7 +406,7 @@ function renderTeam() {
   box.innerHTML = teamSubteam ? `<span class="label">${esc(teamSubteam)} design projects</span>${subProjects.map((p) => `<a class="person-chip" href="design.html">${esc(p.name)} · ${esc(p.review ? `${p.status} ${p.review.toLowerCase()}` : p.status)}</a>`).join(" ") || '<span class="hint">None</span>'}` : "";
   const subteamCell = (m) => (m.subteams || []).map((t) => `<span class="team-tag${(m.leads || []).includes(t) ? " lead" : ""}">${(m.leads || []).includes(t) ? "★ " : ""}${esc(t)}</span>`).join(" ") || "—";
   $("#team-body").innerHTML = team.map((m) => `<tr><td><strong>${esc(m.name)}</strong></td><td>${esc(m.title || ((m.leads || []).length ? "Subteam Lead" : "Member"))}</td><td>${subteamCell(m)}</td><td>${m.roles.filter((r) => r !== "Subteam Lead").map((r) => `<span class="role-chip">${esc(r)}</span>`).join(" ") || `<span class="hint">—</span>`}</td><td>${canEditMember(m) ? `<button class="link" data-op="edit-member" data-id="${m.id}">Edit roles</button>` : ""}${manage && team.length > 1 && m.id !== me().id ? `<button class="link danger" data-action="remove-member" data-id="${m.id}">Remove</button>` : ""}</td></tr>`).join("");
-  $("#role-guide").innerHTML = `<li><strong>Member</strong> (everyone): add parts, submit purchase requests, shop jobs, and design reviews</li>` + Object.entries(ROLES).map(([r, d]) => `<li><strong>${esc(r)}</strong>: ${esc(d)}</li>`).join("");
+  $("#role-guide").innerHTML = `<li><strong>Member</strong> (everyone): add parts, shop jobs, and design reviews</li><li><strong>Subteam lead</strong>: submits purchase requests (order forms) for their subteam; the VP and President review them and submit the orders to the school</li>` + Object.entries(ROLES).map(([r, d]) => `<li><strong>${esc(r)}</strong>: ${esc(d)}</li>`).join("");
 }
 function renderOverview() {
   const purchases = read("purchases"); const jobs = read("jobs"); const approvals = read("approvals"); const parts = read("parts"); const u = me();
