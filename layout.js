@@ -23,12 +23,22 @@ async function seedTeamSpaces(force) {
     const W = frame.contentWindow, LL = W.LabLayout, doc = frame.contentDocument; if (!LL) return setTimeout(build, 200);
     spec.rooms.forEach((room, i) => { if (i) doc.getElementById("bRoomAdd")?.click(); const r = LL.importSpec(room); if (!r.ok) console.warn("LabLayout:", room.title, r.errors); });
     doc.querySelector('#rooms [data-room="0"]')?.click();
+    try { localStorage.setItem("merp-team-spaces-version", String(spec.version || 1)); } catch { /* storage blocked */ }
+    $("#layout-update").hidden = true;
     flash(`Loaded ${spec.rooms.map((r) => r.title).join(" and ")}.`);
   };
   frame.src = frame.src; frame.addEventListener("load", build, { once: true });
 }
 OPS["layout-team-spaces"] = () => seedTeamSpaces(true);
-if (onPage("#layout-frame")) seedTeamSpaces(false);
+if (onPage("#layout-frame")) seedTeamSpaces(false).then(checkTeamSpacesVersion);
+// When the team layout file is newer than the copy saved in this browser, say so (rebuilding would replace drawer contents, so it's the user's call).
+async function checkTeamSpacesVersion() {
+  const spec = await fetch("lablayout/team-spaces.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => null); if (!spec) return;
+  let have = 0; try { have = Number(localStorage.getItem("merp-team-spaces-version") || 0); } catch { /* storage blocked */ }
+  if (have >= (spec.version || 1)) return;
+  if (!localStorage.getItem(KEYS.shopLayout)) return;
+  $("#layout-update").hidden = false;
+}
 
 // ----- Move orders: requests to move a piece of equipment (a toolbox to the trailer, a cart to another bay). -----
 // Requested → Scheduled (a lead assigns who moves it and when) → Moved. When it's marked Moved and the destination

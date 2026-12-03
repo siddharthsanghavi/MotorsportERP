@@ -804,3 +804,6 @@ button.count-chip.on { outline: 2px solid currentColor; outline-offset: 1px; }
 
 /* Shop layout (LabLayout in a frame) */
 .layout-frame { width: 100%; height: calc(100vh - 220px); min-height: 560px; border: 1px solid var(--line, #e2e8f0); border-radius: 12px; background: #fff; }
+
+.notice { margin: 10px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid #f59e0b; background: rgba(245,158,11,.12); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.notice[hidden] { display: none; }
